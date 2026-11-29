@@ -11956,24 +11956,24 @@ describe("garden logger latest weight comparison", () => {
         }
     );
 
-    it.each(["latestWeight", "dryOrLowestWeight"])(
-        "omits the comparison for invalid %s readings",
+    describe.each(["latestWeight", "dryOrLowestWeight"])(
+        "invalid %s readings",
         (field) => {
-            expect.hasAssertions();
+            it.each([
+                { label: "undefined" },
+                { label: "null", value: null },
+                { label: "empty string", value: "" },
+                { label: "zero", value: 0 },
+                { label: "negative number", value: -1 },
+                { label: "NaN", value: NaN },
+                { label: "positive Infinity", value: Infinity },
+                { label: "negative Infinity", value: -Infinity },
+                { label: "numeric string", value: "420" },
+                { label: "nonnumeric string", value: "unknown" },
+                { label: "boolean", value: true },
+            ])("omits the comparison for invalid $label", ({ value }) => {
+                expect.hasAssertions();
 
-            for (const value of [
-                undefined,
-                null,
-                "",
-                0,
-                -1,
-                NaN,
-                Infinity,
-                -Infinity,
-                "420",
-                "unknown",
-                true,
-            ]) {
                 const plant = { ...required(bootstrap.plants[0]) };
                 // Exercise malformed RPC data without claiming it satisfies the fixture type.
                 Reflect.set(plant, field, value);
@@ -11991,7 +11991,7 @@ describe("garden logger latest weight comparison", () => {
                     `${field}: ${String(value)}`
                 ).toHaveLength(0);
                 expect(summary.textContent).not.toContain("vs last dry");
-            }
+            });
         }
     );
 });

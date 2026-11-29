@@ -6554,7 +6554,7 @@ describe("garden logger supported History capacity", () => {
         expect(baselines.__rows).toStrictEqual(before);
     });
 
-    it("counts incomplete reservations and Removed records toward supported capacity", () => {
+    it("counts incomplete reservations and Removed records in bootstrap capacity", () => {
         expect.hasAssertions();
 
         const workbook = createLoggerWorkbook();
@@ -6575,6 +6575,24 @@ describe("garden logger supported History capacity", () => {
             supportedObservationRows: 50_000,
             usedRows: 50_000,
         });
+        expect(workbook.history.__setValuesCalls).toStrictEqual([]);
+        expect(workbook.history.__rows).toHaveLength(50_001);
+    });
+
+    it("reuses a reserved slot after rejecting a new observation at full capacity", () => {
+        expect.hasAssertions();
+
+        const workbook = createLoggerWorkbook();
+        seedHistoryCapacity(workbook, 50_000);
+        required(workbook.history.__rows[49_999])[35] = "Removed";
+        const reservation = emptyCells(60);
+        reservation[15] = "garden-capacity-reservation-12345";
+        workbook.history.__rows.push(reservation);
+        const context = loadAppsScript(workbook.history, {
+            globals: workbook.globals,
+            spreadsheet: workbook.spreadsheet,
+        });
+
         expect(() =>
             context.saveWebObservation(
                 capacityNote("garden-capacity-reserved-block-12345")
