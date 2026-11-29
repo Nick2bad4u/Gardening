@@ -1,6 +1,6 @@
 # Practical care notes
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 Use the [light and moisture reference](./light-moisture.md) for the plant cards'
 working light ranges, conversion assumptions, and physical moisture checks.
@@ -88,7 +88,7 @@ Check these as houseplants, without waiting for a cactus-style whole-pot dry pla
 
 **September 27 clarification:** the owner confirmed both had just been watered at their September 20 pickup; exact times and nursery fertilizer use remain unknown.
 
-**November 27 feeding trial:** once established, drying normally and showing healthy new growth, use the current [Foliage-Pro plan](./equipment/msu-fertilizer-schedule.md#foliage-pro-starting-plan): **SUPERthrive Foliage-Pro 9-3-6 at 1/8 US tsp/US gal** at each otherwise-needed watering while feeding is appropriate. Check the existing nursery or replacement-mix fertilizer charge first; use plain RO when eligibility is uncertain or the plant is stressed or resting. This replaces the former alternate-feed recommendation. It records a care plan, not a completed feed, and adds no dedicated weighing or daily inspection requirement.
+**November 27 feeding trial, practical dose accepted November 29:** once established, drying normally and showing healthy new growth, use the current [Foliage-Pro plan](./equipment/msu-fertilizer-schedule.md#foliage-pro-starting-plan): **SUPERthrive Foliage-Pro 9-3-6 at 0.6 mL/US gal** at each otherwise-needed watering while feeding is appropriate. Check the existing nursery or replacement-mix fertilizer charge first; use plain RO when eligibility is uncertain or the plant is stressed or resting. This replaces the former alternate-feed recommendation. It records a care plan, not a completed feed, and adds no dedicated weighing or daily inspection requirement.
 
 The current owner-estimated **30% perlite + 70% greenhouse houseplant mix** supersedes the earlier greenhouse/Molly's blend proposal. Check the actual root zone and drainage rather than relying on the historical nursery setup. No new watering references or exact repot timestamp are inferred from “about two weeks ago.”
 

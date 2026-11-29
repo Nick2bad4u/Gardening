@@ -2,7 +2,7 @@
 
 When to water, when to wait, and why: a short reference for this collection, grouped by similar needs.
 
-Reviewed September 23, 2026; new houseplants and collection index updated October 28; nutrient guidance updated November 27. These are starting strategies for established plants, not a calendar. Fresh repots and unhealthy roots need an individual check. The [detailed strategy](./watering-strategy.md) explains scale and report rules; the [plant index below](#find-every-plant-in-its-group) shows every pot's group.
+Reviewed September 23, 2026; new houseplants and collection index updated October 28; nutrient guidance updated November 29. These are starting strategies for established plants, not a calendar. Fresh repots and unhealthy roots need an individual check. The [detailed strategy](./watering-strategy.md) explains scale and report rules; the [plant index below](#find-every-plant-in-its-group) shows every pot's group.
 
 ## Choose the right drying target
 
@@ -103,10 +103,10 @@ Keep both split rocks and the Lithops outside automatic cactus feeding routines.
 
 The collection is trialing dilute feeding at each otherwise-needed watering for eligible plants:
 
-| Eligible group                                                       | Starting recipe per US gallon of RO              |
-| -------------------------------------------------------------------- | ------------------------------------------------ |
-| Established, healthy, actively growing ordinary cacti and succulents | **0.50 g MSU 13-3-15**                           |
-| Established, healthy, actively growing foliage plants                | **1/8 US tsp Foliage-Pro 9-3-6 (about 0.62 mL)** |
+| Eligible group                                                       | Starting recipe per US gallon of RO |
+| -------------------------------------------------------------------- | ----------------------------------- |
+| Established, healthy, actively growing ordinary cacti and succulents | **0.50 g MSU 13-3-15**              |
+| Established, healthy, actively growing foliage plants                | **0.6 mL Foliage-Pro 9-3-6**        |
 
 Check for an existing fertilizer charge first. Use one complete fertilizer per batch and plain RO when feeding is unsuitable or uncertain. P19 rehab, P24 Sempervivum, P28/P35/P36 leaf-cycle plants, and P38 terrarium retain their [separate feeding rules](./equipment/msu-fertilizer-schedule.md). P15's yellowing is under assessment; extra fertilizer is not a confirmed treatment. The owner confirmed its November 27 [position exchange with B3](./layouts/table-placement-research.md); moving the pots does not reset their watering references or establish that either needs water.
 

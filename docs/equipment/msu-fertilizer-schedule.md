@@ -1,6 +1,6 @@
 # MSU and Foliage-Pro nutrient guide
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 This is the collection's working trial of **more frequent, dilute feeding**
 with Tezula/Greencare **MSU 13-3-15 Tap/Rain/RO** and **SUPERthrive Foliage-Pro
@@ -13,10 +13,10 @@ For **established, healthy, actively growing plants**, use the matching recipe
 at each otherwise-needed watering while feeding remains suitable. Check the
 existing fertilizer charge and apply the plant exceptions below.
 
-| Plant group                   | Mix per US gallon of RO                    |
-| ----------------------------- | ------------------------------------------ |
-| Ordinary cacti and succulents | **0.50 g MSU**                             |
-| Foliage houseplants           | **1/8 US tsp Foliage-Pro (about 0.62 mL)** |
+| Plant group                   | Mix per US gallon of RO |
+| ----------------------------- | ----------------------- |
+| Ordinary cacti and succulents | **0.50 g MSU**          |
+| Foliage houseplants           | **0.6 mL Foliage-Pro**  |
 
 This replaces the old default feed/plain-water alternation. Use plain RO when
 feeding is unsuitable; there is no automatic fourth- or sixth-watering flush.
@@ -56,22 +56,22 @@ Before starting or continuing regular feeding, check any known nursery or replac
 
 Once feeding is appropriate, eligible foliage plants can share this gentle starting recipe:
 
-- **Dose:** **1/8 US teaspoon per US gallon of RO water** (approximately **0.62 mL per 3.785 L**).
+- **Dose:** **0.6 mL per US gallon of RO water** (3.785 L). The owner accepted this practical rounded dose on November 29; it is approximately 1/8 US teaspoon. Measure the 0.6 mL recipe by volume.
 - **Frequency:** use the dilute mix at **each otherwise-needed watering** while healthy new growth and feeding suitability continue. Each pot follows its own drying target, even when plants share a batch. This is a collection trial, not a manufacturer requirement or a claim that all foliage pots dry at the same rate.
 - **Fallback:** use plain RO when growth pauses, roots or stems are stressed, mineral buildup is evident, or the fertilizer charge remains a concern. Resume only when feeding is appropriate; do not make up a missed feed or increase the dose automatically.
 - **Watering remains separate:** #7 needs partial drying; #8 needs its upper 1–2 inches to dry. Do not water early to feed, wait for a cactus plateau, or request extra weights to maintain this plan.
 
-The original Dyna-Gro manufacturer data sheet gives **1/4 teaspoon per gallon with each watering** as a maintenance option. This trial uses half that concentration. At comparable watering volumes, 1/8 tsp at each watering supplies the same total product as the previous collection plan of 1/4 tsp every second watering. The current bottle label has not been inspected; follow its product-specific restrictions. RHS supports dilute feeding during active Peperomia growth, but neither source establishes this collection dose as optimal.
+The original Dyna-Gro manufacturer data sheet gives **1/4 teaspoon per gallon with each watering** as a maintenance option. The practical 0.6 mL/US gal trial uses about half that concentration. At comparable watering volumes, 0.6 mL at each watering supplies roughly the same total product as the previous collection plan of 1/4 tsp every second watering. The current bottle label has not been inspected; follow its product-specific restrictions. RHS supports dilute feeding during active Peperomia growth, but neither source establishes this collection dose as optimal.
 
-| Water volume  | Foliage-Pro at 1/8 US teaspoon per US gallon |
-| ------------- | -------------------------------------------: |
-| 1 US gallon   |                            1/8 tsp ≈ 0.62 mL |
-| 1/2 US gallon |                           1/16 tsp ≈ 0.31 mL |
-| 1 litre       |                                    ≈ 0.16 mL |
+| Water volume  | Foliage-Pro at 0.6 mL per US gallon |
+| ------------- | ----------------------------------: |
+| 1 US gallon   |                              0.6 mL |
+| 1/2 US gallon |                              0.3 mL |
+| 1 litre       |                           ≈ 0.16 mL |
 
-Measure the liquid by volume with a graduated syringe or measuring spoon. Its density has not been measured, so these are not gram doses. Add it to the measured water and mix only the amount needed for the session. Keep the stored RO jug plain. Use Foliage-Pro as the only complete fertilizer in that batch; do not add MSU, separate Cal-Mag, sulfur, or another complete feed. Wet the mix evenly at an otherwise-ready watering, let it drain, and empty retained runoff. Extra flushing is not part of this new-plant plan.
+Measure the liquid by volume with a graduated syringe that can resolve the batch amount. Its density has not been measured, so these are not gram doses. Add it to the measured water and mix only the amount needed for the session. Keep the stored RO jug plain. Use Foliage-Pro as the only complete fertilizer in that batch; do not add MSU, separate Cal-Mag, sulfur, or another complete feed. Wet the mix evenly at an otherwise-ready watering, let it drain, and empty retained runoff. Extra flushing is not part of this new-plant plan.
 
-When a feed is actually completed, record the Water event with `Nutrients: Yes`, product `SUPERthrive Foliage-Pro 9-3-6`, and amount `1/8 tsp/US gal`. Count any other complete fertilizer as a feed too. An unknown nursery feed remains unknown, and a recommendation is never a completed event. The owner's lower weighing priority for #7/#8 remains unchanged; a convenient weight during real care is optional, not a condition of feeding.
+When a feed is actually completed, record the Water event with `Nutrients: Yes`, product `SUPERthrive Foliage-Pro 9-3-6`, and amount `0.6 mL/US gal`. Count any other complete fertilizer as a feed too. An unknown nursery feed remains unknown, and a recommendation is never a completed event. The owner's lower weighing priority for #7/#8 remains unchanged; a convenient weight during real care is optional, not a condition of feeding.
 
 ## September 21 leaf-cycle exceptions
 
@@ -160,11 +160,12 @@ earlier Water records to match the new plan.
 ### September 27 Foliage-Pro starting plan
 
 The former recommendation for P31/P32 was 1/4 tsp/US gal at most every second
-ready watering, after establishment and fertilizer-charge checks. The
-[current foliage plan](#foliage-pro-starting-plan) replaces that routine with
-1/8 tsp/US gal at each eligible watering. The September 20 nursery watering
-remains an event with unknown nutrient use; no new feed is established by
-this guide update.
+ready watering, after establishment and fertilizer-charge checks. The November
+27 trial changed that recommendation to 1/8 tsp/US gal at each eligible
+watering. On November 29, the owner accepted the practical rounded dose of
+**0.6 mL/US gal** for the [current foliage plan](#foliage-pro-starting-plan).
+The September 20 nursery watering remains an event with unknown nutrient use;
+no new feed is established by these guide updates.
 
 ## Plain water and salt management
 
@@ -238,7 +239,7 @@ Do not automatically pour the cactus batch into every pot:
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `#1` shared rehab cactus planter                                        | Use plain RO for the next ready watering. If all three remaining plants are healthy and growing compactly, start at 0.50 g/gal no more often than every third ready watering.                                                                                              |
 | Shared succulent planter `P20` and Kiwi aeonium `P22`                   | Trial 0.50 g MSU/gal at each eligible watering during healthy compact growth. Check all plants in a shared root zone. Kiwi's actual growth/rest and partial-drying needs remain separate from the cactus dry-through rule.                                                 |
-| Money tree `P21`; foliage `P31`, `P32`, `P39`, `P40`, `P41`             | Use the Foliage-Pro eligibility checks and 1/8 tsp/US gal trial. Nursery/mix charge and establishment must be checked; this list does not declare every plant ready to feed. Keep their individual moisture thresholds and use one complete fertilizer.                    |
+| Money tree `P21`; foliage `P31`, `P32`, `P39`, `P40`, `P41`             | Use the Foliage-Pro eligibility checks and 0.6 mL/US gal trial. Nursery/mix charge and establishment must be checked; this list does not declare every plant ready to feed. Keep their individual moisture thresholds and use one complete fertilizer.                     |
 | Established ordinary succulents `P23`, `P25`–`P27`, `P29`, `P30`, `P37` | The 0.50 g MSU/gal trial can apply at otherwise-ready waterings with healthy active growth and working drainage. Old arrival/repot records do not establish current eligibility. P30's component profiles share one container decision.                                    |
 | Royal Flush `P28`, shared Lithops `P35`, and split rock `P36`           | Outside routine feeding. Establish the current leaf-cycle watering readiness and a supported nutrient need before choosing any feed. A small dose does not override their watering exceptions.                                                                             |
 | Indoor Sempervivum 'Coconut Crystal' `P24`                              | Retain occasional 0.50 g MSU/gal only after establishment with compact active growth; do not include it automatically in every-watering feeding.                                                                                                                           |
@@ -247,8 +248,9 @@ Do not automatically pour the cactus batch into every pot:
 
 ## Sources
 
+- Owner acceptance, November 29, 2026: use **0.6 mL Foliage-Pro 9-3-6 per US gallon** at each eligible watering; practical batches are 0.3 mL per half US gallon and about 0.16 mL per litre. The MSU trial remains **0.50 g/US gal**. This confirms the care plan, not a completed feeding.
 - Owner feeding discussion and guide-update request, November 27, 2026: previous MSU use reported as 0.75 g/US gal approximately every third watering; more frequent dilute feeding is the new working trial. No new completed feed or confirmed deficiency is inferred. The owner later confirmed the E3/B3 position exchange that evening; it does not establish a feeding event or a diagnosis.
-- [Dyna-Gro Foliage-Pro manufacturer product data sheet, 2014, hosted by ZipGrow](https://zipgrow.com/wp-content/uploads/2022/06/Foliage-Pro-Sht-2014.pdf): reviewed November 27 for the 9-3-6 liquid and 1/4-teaspoon-per-gallon maintenance option at each watering. The collection's 1/8-teaspoon trial is half that dilution. This is historical manufacturer documentation, not a freshly inspected current bottle label.
+- [Dyna-Gro Foliage-Pro manufacturer product data sheet, 2014, hosted by ZipGrow](https://zipgrow.com/wp-content/uploads/2022/06/Foliage-Pro-Sht-2014.pdf): reviewed November 27 for the 9-3-6 liquid and 1/4-teaspoon-per-gallon maintenance option at each watering. The collection's practical 0.6 mL/US gal trial is about half that concentration. This is historical manufacturer documentation, not a freshly inspected current bottle label.
 - [RHS: How to grow peperomia](https://www.rhs.org.uk/plants/peperomia/how-to-grow-peperomia): partial drying and dilute feeding during active growth. The #7/#8 frequency above is a conservative collection recommendation.
 - [NC State Extension: oyster plant](https://plants.ces.ncsu.edu/plants/tradescantia-spathacea/): upper 1–2-inch drying and well-drained container culture; this source does not prescribe a Foliage-Pro dose.
 - Owner clarification and plan request, September 27, 2026: both foliage houseplants were watered at their September 20 pickup; set up recommendations for the existing SUPERthrive product. No nursery fertilizer details or new completed feed were supplied.

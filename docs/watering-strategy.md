@@ -2,7 +2,7 @@
 
 For everyday care, start with the [watering quick guide](./watering-quick-guide.md): drying targets, plant groups, and the collection's exceptions. This longer reference explains the measurement concepts behind those decisions.
 
-Updated: 2026-11-27. Daily reports and their plateau-gated recommendation policy are retired. This guide retains measurement interpretation and plant-specific reference guidance; it does not establish a replacement watering policy. Historical report advice remains in the [archive](./archive/daily-reports/README.md).
+Updated: 2026-11-29. Daily reports and their plateau-gated recommendation policy are retired. This guide retains measurement interpretation and plant-specific reference guidance; it does not establish a replacement watering policy. Historical report advice remains in the [archive](./archive/daily-reports/README.md).
 
 Read alongside the [weighing strategy](./weighing-strategy.md) and [logger action guide](./logger-actions.md).
 
@@ -74,7 +74,7 @@ There is no automatic extra four- or six-day drought after reaching the referenc
 
 ## Choose Nutrients After Watering Readiness
 
-The November 27 [nutrient trial](./equipment/msu-fertilizer-schedule.md) uses **0.50 g MSU/US gal** for eligible cacti and ordinary succulents, or **1/8 US tsp Foliage-Pro 9-3-6/US gal** for eligible foliage plants, at each otherwise-needed watering. Feed only established, healthy, actively growing plants after checking the medium's existing fertilizer charge. Choose one complete fertilizer per batch.
+The [nutrient trial](./equipment/msu-fertilizer-schedule.md) uses **0.50 g MSU/US gal** for eligible cacti and ordinary succulents, or **0.6 mL Foliage-Pro 9-3-6/US gal** for eligible foliage plants, at each otherwise-needed watering. Feed only established, healthy, actively growing plants after checking the medium's existing fertilizer charge. Choose one complete fertilizer per batch.
 
 Use plain RO when feeding is unsuitable or eligibility is uncertain. Ordinary watering still wets the root zone and drains; a nutrient streak does not establish salt buildup or require a flush after a fixed number of waterings. See [plain-water and salt management](./equipment/msu-fertilizer-schedule.md#plain-water-and-salt-management). The exceptions below and in the nutrient guide take precedence. Record only care actually completed.
 

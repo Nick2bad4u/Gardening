@@ -42,6 +42,41 @@ Each **P01–P32 and P35–P38** page in that snapshot also has a **Time between
 **A109**. The bars show whole days between watering dates, with the later date
 under each bar. See the [watering-interval chart guide](INSIGHTS-CHARTS.md#time-between-waterings).
 
+## November 29 usual fertilizer doses
+
+The owner accepted **0.6 mL Foliage-Pro 9-3-6 per US gallon** at each eligible
+watering, alongside the existing **0.50 g MSU 13-3-15 per US gallon** trial.
+The [nutrient guide](../../docs/equipment/msu-fertilizer-schedule.md) and related
+care pages record the practical recipes and retain each plant's exceptions.
+This is a care plan, not evidence of a completed feeding.
+
+Production **5.48.2 / immutable version 146** already supports shared usual
+doses. Its **Save as usual dose** controls replaced `1 tsp per gallon` with
+`0.6 mL per gallon` for `SuperThrive Foliage Pro`, and `0.75 g per gallon`
+with `0.50 g per gallon` for `MSU 13-3-15`. Both saves completed successfully
+on November 29 at **21:44:24 and 21:44:49 UTC**, respectively. MSU was saved
+last to preserve the preferred product. Single and bulk controls confirmed
+the updated amounts; **Use saved dose** loads the new preference into an
+already-open form without rewriting its existing entry automatically.
+
+The dedicated ScriptProperties record and browser preference cache are the
+only settings changed. **Add nutrients** remains an explicit choice, and
+existing drafts and pending retries retain their original payloads. AppSheet
+continues to use explicitly entered staging amounts; it does not read these
+logger preferences. No observation was submitted, no workbook structure or
+AppSheet definition changed, and no source upload, immutable version,
+deployment promotion, installer, or trigger replacement was needed.
+
+The **21:46 UTC** post-change readback preserved all **2,536 unique observation
+IDs**, **2,075 request groups**, recent History rows 2528–2539, the captured
+History/staging/Baselines headers, formulas and validations, **38 staging
+entries**, and tab metadata. Of **3,465 sampled cells**, only the normal shared
+clock and analytics timestamp changed. These bounded, non-atomic comparisons
+do not claim a complete historical-cell, chart, protection, or formatting
+audit. The existing single Head `processQueuedAppSheetEntries` trigger still
+used **Every 10 minutes**; its preceding run and both preference-save
+executions completed successfully.
+
 ## November 27 E3/B3 position swap — 5.48.2
 
 The owner confirmed exchanging **E3 / P15 Woolly nipple** and **B3 / P06
