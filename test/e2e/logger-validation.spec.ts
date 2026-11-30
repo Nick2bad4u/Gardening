@@ -169,7 +169,10 @@ for (const theme of ["dark", "light"] as const) {
                     .getByRole("button", { exact: true, name: "Mist" })
                     .click();
                 await form
-                    .getByRole("button", { name: /Save \d+ actions? for/v })
+                    .getByRole("button", {
+                        exact: true,
+                        name: "Add round to queue",
+                    })
                     .click();
                 const leaves = form.getByRole("checkbox", {
                     exact: true,

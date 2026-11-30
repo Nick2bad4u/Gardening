@@ -1,10 +1,10 @@
 # Google Sheets observation logger
 
-Production logger **5.48.2 / immutable version 146** supports **39 container allocations**, using IDs `P01`–`P32` and `P35`–`P41`, and **50,000 History observation slots**. The October 28 acquisition and October 29 promotion add P41 / #15 Alpine Spires. Earlier dated receipts retain the setup, intake, capacity, schema, and deployment history. The tracker keeps the physical pot label (`A1`, `F3`, `#2`, and so on) as a
+The [production logger](https://script.google.com/macros/s/AKfycbytpdMto4ZAqOf49igDNoGYr-J6fmSRDNJOKP4-dKDFRmM2YkTCKJp3kmhrD4gOJShF/exec) supports **39 container allocations**, using IDs `P01`–`P32` and `P35`–`P41`, and **50,000 History observation slots**. Its **Connected · Logger** label shows the version your browser is using. The October 28 acquisition and October 29 promotion added P41 / #15 Alpine Spires. The dated entries below retain the setup, intake, capacity, schema, and deployment history. The tracker keeps the physical pot label (`A1`, `F3`, `#2`, and so on) as a
 separate value. That prevents a repot or label change from breaking a plant's
 history.
 
-Production **5.48.2 / immutable version 146** retains portrait revision
+Logger **5.48.2 / immutable version 146** retained portrait revision
 **1010123212eade00**. The November 21 watering-focus refinements and bulk-status rollout,
 November 15 queue-status fix, November 14 full-color icons, compass, interface,
 and compact-badge updates and November 13
@@ -5301,7 +5301,7 @@ the progress line and **Not weighed today** filter distinguish that saved
 progress from local queued work. Weight-state controls stay collapsed unless the Weigh
 event is active or a weight value is present.
 
-In **Bulk care**, **Add round to queue** is the primary action. Pressing Enter
+Starting in Logger **5.48.3**, **Add round to queue** is the primary Bulk care action. Pressing Enter
 from a single-line field also queues the round. The logger freezes the selected
 plants, actions, event time, shared details and each plant's recorded rotation
 endpoints before storing one queue entry per selected plant. An entry can have
