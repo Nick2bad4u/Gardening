@@ -194,9 +194,7 @@ const checkBulkFacing = async (page: Readonly<Page>) => {
     );
     await expectFacingModel(page, "bulkRotationFrom-P01", "N");
     await expectFacingModel(page, "bulkRotationFrom-P02", "E");
-    await form
-        .getByRole("button", { exact: true, name: "Save 1 action for 2" })
-        .click();
+    await form.getByRole("button", { exact: true, name: "Save now" }).click();
     const payload = await page.evaluate(
         () =>
             JSON.parse(

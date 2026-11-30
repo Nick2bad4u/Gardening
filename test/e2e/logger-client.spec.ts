@@ -3284,6 +3284,80 @@ const expectColoredRecalculation = async (page: Readonly<Page>) => {
     await expect.soft(fullColorNotes(page)).toHaveValue(fullColorDraft);
 };
 
+test.describe("bulk phone queue", { tag: "@logger" }, () => {
+    for (const [width, theme] of [
+        [390, "dark"],
+        [390, "light"],
+        [1280, "dark"],
+        [1280, "light"],
+    ] as const) {
+        test(`${width}px ${theme} queues a round offline and sends with the single entries`, async ({
+            context,
+            page,
+        }) => {
+            await openLogger(
+                page,
+                width,
+                theme,
+                loggerBrowserFixture({ holdBatch: true, preserveQueue: true })
+            );
+            await page
+                .getByRole("tab", { exact: true, name: bulkCareTab })
+                .click();
+            const form = page.getByRole("form", { name: "Bulk care entry" });
+            await form
+                .getByRole("button", { exact: true, name: "Water" })
+                .click();
+            await form
+                .getByRole("button", { exact: true, name: "Move" })
+                .click();
+            const picker = tablePicker(page, true);
+            await picker.getByRole("checkbox", { name: /P01/v }).check();
+            await picker.getByRole("checkbox", { name: /P02/v }).check();
+            await context.setOffline(true);
+            const destination = form.getByLabel("To", { exact: true });
+            await destination.fill("Synthetic room edge");
+            await destination.press("Enter");
+            const send = page.getByRole("button", { name: "Send 4 queued" });
+            await expect.soft(send).toBeVisible();
+            expect
+                .soft({
+                    bulkRows: await page
+                        .getByText("Synthetic room edge")
+                        .count(),
+                    fits: await page.evaluate(
+                        () => document.documentElement.scrollWidth <= innerWidth
+                    ),
+                    selectionRetained: await picker
+                        .getByRole("checkbox", { name: /P01/v })
+                        .isChecked(),
+                })
+                .toStrictEqual({
+                    bulkRows: 2,
+                    fits: true,
+                    selectionRetained: false,
+                });
+
+            await context.setOffline(false);
+            await page.reload();
+            const requests = () =>
+                page.evaluate(
+                    () => document.documentElement.dataset["fixtureBatch"]
+                );
+            await send.waitFor();
+            expect.soft(await requests()).toBeUndefined();
+            await send.click();
+            await expect.poll(requests).toBe("1");
+            await page.evaluate(() => {
+                dispatchEvent(new Event("fixture-confirm-batch"));
+            });
+            await expect
+                .soft(page.getByText("4 confirmed.", { exact: true }))
+                .toBeVisible();
+        });
+    }
+});
+
 test.describe("full-color logger controls", { tag: "@logger" }, () => {
     for (const theme of ["dark", "light"] as const) {
         for (const width of [390, 1280]) {

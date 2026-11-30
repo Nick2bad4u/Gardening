@@ -5301,6 +5301,25 @@ the progress line and **Not weighed today** filter distinguish that saved
 progress from local queued work. Weight-state controls stay collapsed unless the Weigh
 event is active or a weight value is present.
 
+In **Bulk care**, **Add round to queue** is the primary action. Pressing Enter
+from a single-line field also queues the round. The logger freezes the selected
+plants, actions, event time, shared details and each plant's recorded rotation
+endpoints before storing one queue entry per selected plant. An entry can have
+several actions and therefore produce several History rows. Single and bulk
+entries share the same 50-place queue and **Send queued** control. A round is
+added in full only if it fits and both browser-storage copies can be verified.
+This works offline after the logger and its plant list load.
+
+**Save now** remains available for an immediate bulk save. Resolve any pending
+direct bulk save through its original recovery before queueing another round.
+Send and confirm any earlier queued repot for the selected pots before adding
+a round that depends on the new setup. An existing queued rotation also needs
+confirmation before another bulk rotation for the same pot. The saved payloads
+use the existing per-plant History confirmation and request IDs. If part of a
+bulk round is confirmed, the other plants remain queued for recovery.
+AppSheet has a separate staging queue that continues to process through the
+existing ten-minute Apps Script bridge.
+
 Queued measurements are shown beside weight as `height × width unit` (or as a
 single labeled dimension), so an unsent ruler reading can be reviewed without
 reopening the draft. Measurement unit, quality, and method persist between
@@ -5709,8 +5728,8 @@ source by the logger client tests. Keep both synchronized for arrangement change
 a Move history event does not itself assign a grid position.
 The desktop sidebar keeps the garden links. On both desktop and phones, the
 active form's save/queue controls come first, followed by the phone queue when
-it contains entries (or a storage warning), then Recent History last. A queued
-single-plant observation remains visible and sendable while using bulk care.
+it contains entries (or a storage warning), then Recent History last. Both entry
+modes display the same queue, including plants from queued bulk rounds.
 Source 5.44.1 lets queue controls wrap with enlarged text. Ordinary entry errors
 remain next to their fields, link through accessibility metadata, and focus the
 first affected control. Drafts preserve the separate date/time parts even while

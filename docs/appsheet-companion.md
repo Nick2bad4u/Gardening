@@ -1301,8 +1301,9 @@ tables.
 - Detailed and bulk entries may remain queued until the ten-minute bridge
   trigger processes them; scheduling, execution, or offline sync can add delay.
   The receipt, not disappearance from the staging table, confirms the result.
-  The separate web logger's **Save now** action sends directly without waiting
-  for this schedule.
+  The separate web logger keeps queued single-plant entries and bulk rounds in
+  its own browser until you choose **Send queue**. Its **Save now** action sends
+  directly. See [the web logger's queue guide](./logger-actions.md#saving-queues-and-corrections).
 - A `Needs correction` row stays editable. Correct it, then use **Retry save**;
   do not recreate the observation with a new ID.
 - The app can start offline and retain a staged field note, but derived

@@ -17808,7 +17808,7 @@
                         </section>
                         <div class="actions">
                             <button
-                                id="bulkSaveButton"
+                                id="bulkQueueButton"
                                 class="primary"
                                 type="submit"
                                 ><svg
@@ -17816,8 +17816,20 @@
                                     class="app-icon"
                                     aria-hidden="true"
                                 >
+                                    <use href="#app-icon-add"></use></svg
+                                >Add round to queue</button
+                            >
+                            <button
+                                id="bulkSaveButton"
+                                class="secondary"
+                                type="submit"
+                                ><svg
+                                    viewBox="0 0 64 64"
+                                    class="app-icon"
+                                    aria-hidden="true"
+                                >
                                     <use href="#app-icon-save"></use></svg
-                                >Save bulk care</button
+                                >Save now</button
                             >
                             <button
                                 id="bulkResetButton"
@@ -20591,6 +20603,7 @@
                 });
                 $("saveButton").disabled = saving;
                 $("queueButton").disabled = saving || queueWritesBlocked();
+                $("bulkQueueButton").disabled = saving || queueWritesBlocked();
                 $("clearButton").disabled = saving;
                 $("queueSendButton").disabled =
                     saving || queueWritesBlocked() || !state.queue.length;
@@ -22487,6 +22500,7 @@
 
                 card.hidden = !count && !warning.textContent;
                 $("queueButton").disabled = blocked;
+                $("bulkQueueButton").disabled = blocked;
                 $("queueSendButton").disabled = blocked || !count;
                 $("queueClearButton").disabled = blocked || !count;
                 const queueSendLabel = sendSession
@@ -22511,7 +22525,10 @@
                         (button) =>
                             button.dataset.removeQueue === focusedRequest
                     );
-                    (replacement || $("queueButton")).focus({
+                    const addButton = $("bulkWaterForm").hidden
+                        ? $("queueButton")
+                        : $("bulkQueueButton");
+                    (replacement || addButton).focus({
                         preventScroll: true,
                     });
                 }
@@ -28094,11 +28111,6 @@
                 const count = state.bulkSelected.size;
                 showBulkPickerName();
                 $("bulkCount").textContent = `${count} selected`;
-                const actionCount = state.bulkEvents.size;
-                const saveLabel = count
-                    ? `Save ${actionCount || "no"} action${actionCount === 1 ? "" : "s"} for ${count}`
-                    : "Save bulk care";
-                setIconLabel($("bulkSaveButton"), "save", saveLabel);
                 renderBulkRotationEntry();
             }
 
@@ -28152,6 +28164,11 @@
                     notes: $("bulkNotes").value.trim(),
                     entrySource: state.bulkEntrySource,
                 };
+                if (payload.plantIds.length !== state.bulkSelected.size)
+                    throw entryValidationError(
+                        "A selected plant is missing from the current list. Review the selection before continuing.",
+                        ["plantIds"]
+                    );
                 validateCareDetails(payload);
                 if (
                     state.bulkEvents.has("Water") &&
@@ -28224,6 +28241,110 @@
                     );
                 }
                 return payload;
+            }
+
+            function addBulkRoundToQueue() {
+                if (state.saving) return;
+                const requireNoDirectSave = () => {
+                    if (readBulkPendingSave())
+                        throw new Error(
+                            "A direct bulk save is still being confirmed. Recover it with Save now before adding another round to the queue."
+                        );
+                };
+                const formSignature = () => {
+                    const snapshot = ordinaryDraftSnapshot("bulk");
+                    return JSON.stringify([
+                        snapshot.plantIds,
+                        comparableOrdinaryDraft(snapshot),
+                    ]);
+                };
+                try {
+                    requireNoDirectSave();
+                    const { plantIds, rotationByPlant, ...shared } =
+                        bulkPayload();
+                    const payloads = plantIds.map((plantId) => ({
+                        ...shared,
+                        ...rotationByPlant?.[plantId],
+                        plantId,
+                    }));
+                    payloads.forEach(validateQueuedPayload);
+                    const draft = retainOrdinaryDraft("bulk");
+                    const formAtClick = formSignature();
+                    withObservationQueueLock(() => {
+                        if (state.saving) return;
+                        requireNoDirectSave();
+                        const available = 50 - state.queue.length;
+                        if (payloads.length > available)
+                            throw new Error(
+                                `This round needs ${payloads.length} queue places and ${available} remain. Send some queued entries before adding it.`
+                            );
+                        const existing = new Set(
+                            state.queue.map((entry) =>
+                                payloadFingerprint(entry.payload)
+                            )
+                        );
+                        if (
+                            payloads.some((payload) =>
+                                existing.has(payloadFingerprint(payload))
+                            )
+                        )
+                            throw new Error(
+                                "At least one of these observations is already queued. Review the queue before adding this round."
+                            );
+                        const overlapping = state.queue.filter(({ payload }) =>
+                            plantIds.includes(payload.plantId)
+                        );
+                        if (
+                            overlapping.some(
+                                ({ payload }) =>
+                                    Date.parse(payload.observedAt) <=
+                                        Date.parse(shared.observedAt) &&
+                                    inferredPayloadEvents(payload).includes(
+                                        "Repot"
+                                    )
+                            )
+                        )
+                            throw new Error(
+                                "A selected pot has an earlier repot in the queue. Send and confirm it before adding this round so it uses the updated pot setup."
+                            );
+                        if (
+                            shared.events.includes("Rotation") &&
+                            overlapping.some(({ payload }) =>
+                                inferredPayloadEvents(payload).includes(
+                                    "Rotation"
+                                )
+                            )
+                        )
+                            throw new Error(
+                                "A selected pot already has a rotation in the queue. Send and confirm it before adding this rotation round."
+                            );
+                        const unchanged = formAtClick === formSignature();
+                        const roundId = createRequestId();
+                        const addedAt = new Date().toISOString();
+                        persistObservationQueue(
+                            [
+                                ...state.queue,
+                                ...payloads.map((payload) => ({
+                                    requestId: `${roundId.slice(0, 88)}-${payload.plantId}`,
+                                    payload,
+                                    addedAt,
+                                })),
+                            ],
+                            { requireBackup: true }
+                        );
+                        state.queueSendSummary = null;
+                        if (unchanged) clearBulkRound({ afterSave: true });
+                        else {
+                            retainOrdinaryDraft("bulk");
+                            forgetOrdinaryDraft(draft);
+                        }
+                        showToast(
+                            `Bulk care for ${payloads.length} plant${payloads.length === 1 ? "" : "s"} added to the phone queue.`
+                        );
+                    });
+                } catch (error) {
+                    showEntryValidation(error, "bulk");
+                }
             }
 
             function clearBulkRound(options = {}) {
@@ -30619,7 +30740,8 @@
             });
             $("bulkWaterForm").addEventListener("submit", (event) => {
                 event.preventDefault();
-                submitBulkCare();
+                if (event.submitter === $("bulkSaveButton")) submitBulkCare();
+                else addBulkRoundToQueue();
             });
             $("clearButton").addEventListener("click", () =>
                 clearEntry({ keepEvents: false })

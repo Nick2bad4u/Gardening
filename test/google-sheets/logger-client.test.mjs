@@ -177,6 +177,23 @@ function refreshWorkflow(window) {
     ).click();
 }
 
+/** @param {Window} window @param {"entryForm" | "bulkWaterForm"} formId */
+function submitObservationForm(window, formId) {
+    const buttonId =
+        formId === "bulkWaterForm" ? "bulkSaveButton" : "saveButton";
+    queryElement(window.document, `#${formId}`, HTMLFormElement).dispatchEvent(
+        new window.SubmitEvent("submit", {
+            bubbles: true,
+            cancelable: true,
+            submitter: queryElement(
+                window.document,
+                `#${buttonId}`,
+                HTMLButtonElement
+            ),
+        })
+    );
+}
+
 /** @returns {import("../logger-fixtures.d.ts").Bootstrap} */
 function workflowBootstrap() {
     return {
@@ -4579,12 +4596,9 @@ function confirmSummarySave(window, mode) {
         weight.value = "450";
         weight.dispatchEvent(new window.Event("input", { bubbles: true }));
     }
-    queryElement(
-        window.document,
-        mode === "bulk" ? "#bulkWaterForm" : "#entryForm",
-        HTMLFormElement
-    ).dispatchEvent(
-        new window.Event("submit", { bubbles: true, cancelable: true })
+    submitObservationForm(
+        window,
+        mode === "bulk" ? "bulkWaterForm" : "entryForm"
     );
 }
 
@@ -6504,14 +6518,7 @@ describe("garden logger single-save and watering-round recovery", () => {
                 },
                 storage: { gardenLoggerBulkPendingV1: stored },
             });
-            const form = queryElement(
-                window.document,
-                "#bulkWaterForm",
-                HTMLFormElement
-            );
-            form.dispatchEvent(
-                new window.Event("submit", { bubbles: true, cancelable: true })
-            );
+            submitObservationForm(window, "bulkWaterForm");
 
             expect(
                 calls.filter(
@@ -6535,9 +6542,7 @@ describe("garden logger single-save and watering-round recovery", () => {
             freshSelection.dispatchEvent(
                 new window.Event("change", { bubbles: true })
             );
-            form.dispatchEvent(
-                new window.Event("submit", { bubbles: true, cancelable: true })
-            );
+            submitObservationForm(window, "bulkWaterForm");
 
             expect(lastObservationSave(calls)).toMatchObject({
                 inventoryRevision: "id528",
@@ -6883,12 +6888,9 @@ describe("garden logger single-save and watering-round recovery safeguards", () 
             );
             notes.value = "Changed while the original is unresolved";
             notes.dispatchEvent(new window.Event("input", { bubbles: true }));
-            queryElement(
-                window.document,
-                mode === "bulk" ? "#bulkWaterForm" : "#entryForm",
-                HTMLFormElement
-            ).dispatchEvent(
-                new window.Event("submit", { bubbles: true, cancelable: true })
+            submitObservationForm(
+                window,
+                mode === "bulk" ? "bulkWaterForm" : "entryForm"
             );
 
             expect(calls.filter((call) => call.method === method)).toHaveLength(
@@ -6926,12 +6928,9 @@ describe("garden logger single-save and watering-round recovery safeguards", () 
                 mode === "bulk" ? "#bulkNotes" : "#notes",
                 HTMLTextAreaElement
             ).value = "Different entry";
-            queryElement(
-                window.document,
-                mode === "bulk" ? "#bulkWaterForm" : "#entryForm",
-                HTMLFormElement
-            ).dispatchEvent(
-                new window.Event("submit", { bubbles: true, cancelable: true })
+            submitObservationForm(
+                window,
+                mode === "bulk" ? "bulkWaterForm" : "entryForm"
             );
 
             expect(calls.filter((call) => call.method === method)).toHaveLength(
@@ -7179,13 +7178,7 @@ describe("garden logger single-save and watering-round recovery safeguards", () 
             queryElement(window.document, "#bulkCount", HTMLElement).textContent
         ).toBe("0 selected");
 
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             calls.filter((call) => call.method === "saveBulkCareObservation")
@@ -7220,16 +7213,7 @@ describe("garden logger single-save and watering-round recovery for bulk request
         );
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             queryElement(window.document, "#bulkSaveButton", HTMLButtonElement)
@@ -7259,16 +7243,7 @@ describe("garden logger single-save and watering-round recovery for bulk request
 
         queryElement(window.document, "#bulkNotes", HTMLTextAreaElement).value =
             "Changed round";
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             calls.filter((call) => call.method === "saveBulkCareObservation")
@@ -7300,17 +7275,7 @@ describe("garden logger single-save and watering-round recovery for bulk request
         );
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
-        const form = queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        );
-        form.dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         const failedPending = parseStoredRecord(
             window.localStorage.getItem("gardenLoggerBulkPendingV1")
@@ -7320,12 +7285,7 @@ describe("garden logger single-save and watering-round recovery for bulk request
 
         queryElement(window.document, "#bulkNotes", HTMLTextAreaElement).value =
             "Corrected round";
-        form.dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             calls.filter((call) => call.method === "saveBulkCareObservation")
@@ -7345,9 +7305,7 @@ describe("garden logger single-save and watering-round recovery for bulk request
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
         queryElement(window.document, "#bulkNotes", HTMLTextAreaElement).value =
             "Corrected round";
-        form.dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
         const saveCalls = calls.filter(
             (call) => call.method === "saveBulkCareObservation"
         );
@@ -7430,16 +7388,7 @@ describe("garden logger legacy nutrient pending compatibility", () => {
                 `#${amountId}`,
                 HTMLInputElement
             ).value = "0.50 g/gal";
-            queryElement(
-                first.window.document,
-                `#${formId}`,
-                HTMLFormElement
-            ).dispatchEvent(
-                new first.window.Event("submit", {
-                    bubbles: true,
-                    cancelable: true,
-                })
-            );
+            submitObservationForm(first.window, formId);
             const key = isBulk
                 ? "gardenLoggerBulkPendingV1"
                 : "gardenLoggerPendingSaveV1";
@@ -7454,16 +7403,7 @@ describe("garden logger legacy nutrient pending compatibility", () => {
             });
             recovered.behaviors.saveWebObservation = () => {};
             recovered.behaviors.saveBulkCareObservation = () => {};
-            queryElement(
-                recovered.window.document,
-                `#${formId}`,
-                HTMLFormElement
-            ).dispatchEvent(
-                new recovered.window.Event("submit", {
-                    bubbles: true,
-                    cancelable: true,
-                })
-            );
+            submitObservationForm(recovered.window, formId);
 
             expect(lastObservationSave(recovered.calls)).toMatchObject({
                 nutrientAmount: "0.50 g/gal",
@@ -7511,16 +7451,7 @@ describe("garden logger legacy nutrient pending compatibility", () => {
                 isBulk ? "bulkNutrientUnit" : "nutrientUnit",
                 "g per gallon"
             );
-            queryElement(
-                first.window.document,
-                `#${formId}`,
-                HTMLFormElement
-            ).dispatchEvent(
-                new first.window.Event("submit", {
-                    bubbles: true,
-                    cancelable: true,
-                })
-            );
+            submitObservationForm(first.window, formId);
             const key = isBulk
                 ? "gardenLoggerBulkPendingV1"
                 : "gardenLoggerPendingSaveV1";
@@ -7533,16 +7464,7 @@ describe("garden logger legacy nutrient pending compatibility", () => {
                 `#${checkboxId}`,
                 HTMLInputElement
             ).click();
-            queryElement(
-                recovered.window.document,
-                `#${formId}`,
-                HTMLFormElement
-            ).dispatchEvent(
-                new recovered.window.Event("submit", {
-                    bubbles: true,
-                    cancelable: true,
-                })
-            );
+            submitObservationForm(recovered.window, formId);
 
             expect(
                 recovered.calls.filter(
@@ -7936,13 +7858,7 @@ describe("garden logger nutrient preferences", () => {
         behaviors.saveBulkCareObservation = ({ success }) => {
             success({ message: "Bulk care saved." });
         };
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(lastObservationSave(calls)).toMatchObject({
             nutrientAmount: "0.5 g per gallon",
@@ -8328,13 +8244,7 @@ describe("garden logger Repot rotation origins", () => {
                 ).value
             ).toBe(expectedFrom);
 
-            queryElement(
-                window.document,
-                bulk ? "#bulkWaterForm" : "#entryForm",
-                HTMLFormElement
-            ).dispatchEvent(
-                new window.Event("submit", { bubbles: true, cancelable: true })
-            );
+            submitObservationForm(window, bulk ? "bulkWaterForm" : "entryForm");
             const expected = {
                 rotationDegrees: expectedFrom ? "90" : "",
                 rotationFromFacing: expectedFrom,
@@ -8873,16 +8783,7 @@ describe("garden logger cardinal rotation and action context", () => {
             });
 
             changeWorkflowSelect(current.window, "bulkRotationToFacing", "E");
-            queryElement(
-                current.window.document,
-                "#bulkWaterForm",
-                HTMLFormElement
-            ).dispatchEvent(
-                new current.window.Event("submit", {
-                    bubbles: true,
-                    cancelable: true,
-                })
-            );
+            submitObservationForm(current.window, "bulkWaterForm");
 
             expect(lastObservationSave(current.calls)).toMatchObject({
                 rotationByPlant: {
@@ -8909,13 +8810,7 @@ describe("garden logger cardinal rotation and action context", () => {
         });
         refreshWorkflow(window);
         changeWorkflowSelect(window, "bulkRotationToFacing", "E");
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(lastObservationSave(calls)).toMatchObject({
             rotationByPlant: {
@@ -8960,13 +8855,7 @@ describe("garden logger cardinal rotation and action context", () => {
         ).slice(0, 2))
             input.click();
         changeWorkflowSelect(window, "bulkRotationToFacing", "W");
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
         const first = required(
             calls.find((call) => call.method === "saveBulkCareObservation")
         ).args[0];
@@ -8975,13 +8864,7 @@ describe("garden logger cardinal rotation and action context", () => {
             rotationFacing: null,
         });
         refreshWorkflow(window);
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(first).toMatchObject({
             rotationByPlant: {
@@ -9753,16 +9636,7 @@ describe("garden logger observation entry and preferences", () => {
         );
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         const call = calls.find(
             (candidate) => candidate.method === "saveBulkCareObservation"
@@ -10397,16 +10271,7 @@ describe("garden logger plant selection and label ordering", () => {
         behaviors.saveBulkCareObservation = ({ success }) => {
             success({ message: "Bulk care saved." });
         };
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", {
-                bubbles: true,
-                cancelable: true,
-            })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         const submittedPlantIds = structuredClone(
             required(
@@ -13995,6 +13860,422 @@ describe("garden logger durable queue storage", () => {
     });
 });
 
+/** @param {Window} window */
+function prepareQueuedBulkWaterAndInspect(window) {
+    const doc = window.document;
+    queryElement(doc, "#bulkModeTab", HTMLButtonElement).click();
+    for (const plantId of ["P01", "P02"])
+        queryElement(
+            doc,
+            `#bulkPlantList input[value="${plantId}"]`,
+            HTMLInputElement
+        ).click();
+    queryElement(
+        doc,
+        '#bulkEventChips [data-event="Inspect"]',
+        HTMLButtonElement
+    ).click();
+    queryElement(doc, "#bulkNutrientsUsed", HTMLInputElement).click();
+    changeWorkflowSelect(window, "bulkNutrientProduct", "MSU 13-3-15");
+    enterWorkflowValue(window, "bulkNutrientDose", "0.50");
+    changeWorkflowSelect(window, "bulkNutrientUnit", "g per gallon");
+    enterWorkflowValue(window, "bulkWaterAmount", "125");
+    enterWorkflowValue(window, "bulkCondition", "Both plants firm");
+    enterWorkflowValue(window, "bulkObservedAt", "2026-09-04T11:42");
+    queryElement(doc, "#bulkNotes", HTMLTextAreaElement).value =
+        "Matched water round";
+}
+
+/** @param {Window} window @param {string} previous */
+function rejectChangedQueueBackup(window, previous) {
+    const store = window.localStorage.setItem.bind(window.localStorage);
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(
+        (key, value) => {
+            if (
+                key === "gardenLoggerObservationQueueBackupV1" &&
+                value !== previous
+            )
+                throw new window.DOMException(
+                    "Storage full",
+                    "QuotaExceededError"
+                );
+            store(key, value);
+        }
+    );
+}
+
+describe("garden logger queued bulk care", () => {
+    afterEach(restoreLoggerMocks);
+
+    it("queues the complete round offline on the default form submit", () => {
+        expect.hasAssertions();
+
+        const { calls, window } = createLoggerWindow({
+            online: false,
+            storage: {
+                gardenLoggerBootstrapV5: JSON.stringify({
+                    bootstrap,
+                    savedAt: Date.now(),
+                }),
+            },
+        });
+        prepareQueuedBulkWaterAndInspect(window);
+        queryElement(
+            window.document,
+            "#bulkWaterForm",
+            HTMLFormElement
+        ).dispatchEvent(
+            new window.SubmitEvent("submit", {
+                bubbles: true,
+                cancelable: true,
+            })
+        );
+
+        const primary = window.localStorage.getItem(
+            "gardenLoggerObservationQueueV1"
+        );
+
+        expect(
+            window.localStorage.getItem("gardenLoggerObservationQueueBackupV1")
+        ).toBe(primary);
+
+        const entries = parseStoredQueue(primary);
+
+        expect(entries.map(({ payload }) => payload.plantId)).toStrictEqual([
+            "P01",
+            "P02",
+        ]);
+
+        const requestIds = new Set(entries.map(({ requestId }) => requestId));
+        const observationTime = new Date("2026-09-04T11:42");
+
+        expect(requestIds.size).toBe(2);
+
+        for (const { payload, requestId } of entries) {
+            expect(requestId).toMatch(/^[\w\-]{12,100}$/v);
+            expect(payload).toMatchObject({
+                condition: "Both plants firm",
+                entrySource: "Mobile bulk care",
+                events: ["Water", "Inspect"],
+                notes: "Matched water round",
+                nutrientAmount: "0.50 g per gallon",
+                nutrientProduct: "MSU 13-3-15",
+                nutrientsUsed: "Yes",
+                observedAt: observationTime.toISOString(),
+                waterAmount: "125",
+            });
+            expect(payload).not.toHaveProperty("plantIds");
+        }
+
+        expect(
+            calls.filter(({ method }) => method.startsWith("save"))
+        ).toHaveLength(0);
+        expect(
+            queryElement(window.document, "#bulkCount", HTMLElement).textContent
+        ).toBe("0 selected");
+    });
+
+    it("sends single and bulk entries in one batch and retains an incomplete child's request", () => {
+        expect.hasAssertions();
+
+        const single = queuedWeight();
+        const { behaviors, calls, window } = createLoggerWindow({
+            storage: {
+                gardenLoggerObservationQueueV1: JSON.stringify([single]),
+            },
+        });
+        prepareQueuedBulkWaterAndInspect(window);
+        queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        ).click();
+        const initial = parseStoredQueue(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        );
+        const firstBulk = required(initial[1]);
+        const incomplete = required(initial[2]);
+        behaviors.saveWebObservationBatch = ({ success }) => {
+            success({
+                failedCount: 0,
+                ok: true,
+                results: [
+                    { ok: true, requestId: single.requestId },
+                    { ok: true, requestId: firstBulk.requestId },
+                ],
+                savedCount: 2,
+            });
+        };
+        behaviors.getWebBatchSaveStatus = ({ args, success }) => {
+            success(
+                args[0].map((request) => ({
+                    expectedCount: request.expectedCount,
+                    requestId: request.requestId,
+                    savedCount:
+                        request.requestId === incomplete.requestId
+                            ? 1
+                            : request.expectedCount,
+                    state:
+                        request.requestId === incomplete.requestId
+                            ? "incomplete"
+                            : "saved",
+                }))
+            );
+        };
+        queryElement(
+            window.document,
+            "#queueSendButton",
+            HTMLButtonElement
+        ).click();
+
+        const batches = calls.filter(
+            ({ method }) => method === "saveWebObservationBatch"
+        );
+
+        expect(batches).toHaveLength(1);
+        expect(structuredClone(required(batches[0]).args[0])).toStrictEqual(
+            initial.map(({ payload, requestId }) => ({ ...payload, requestId }))
+        );
+
+        const status = required(
+            calls.find(({ method }) => method === "getWebBatchSaveStatus")
+        );
+
+        expect(status.args[0]).toContainEqual({
+            expectedCount: 2,
+            plantId: "P02",
+            requestId: incomplete.requestId,
+        });
+
+        const remaining = parseStoredQueue(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        );
+
+        expect(remaining).toHaveLength(1);
+        expect(required(remaining[0])).toMatchObject({
+            error: expect.stringMatching(/incomplete/iv),
+            payload: incomplete.payload,
+            requestId: incomplete.requestId,
+        });
+        expect(
+            calls.some(({ method }) => method === "saveBulkCareObservation")
+        ).toBe(false);
+    });
+
+    it.each([
+        {
+            failBackup: false,
+            name: "only one queue slot remains",
+            queuedCount: 49,
+            reason: /2 queue places and 1 remain/v,
+        },
+        {
+            failBackup: true,
+            name: "the backup write fails",
+            queuedCount: 1,
+            reason: /could not durably store/v,
+        },
+    ])(
+        "leaves the whole round on the form when $name",
+        ({ failBackup, queuedCount, reason }) => {
+            expect.hasAssertions();
+
+            const existing = JSON.stringify(
+                Array.from({ length: queuedCount }, (_, index) =>
+                    queuedWeight({ requestId: `batch-capacity-${index}` })
+                )
+            );
+            const { calls, window } = createLoggerWindow({
+                ...(failBackup && {
+                    configureWindow: (browser) => {
+                        rejectChangedQueueBackup(browser, existing);
+                    },
+                }),
+                storage: {
+                    gardenLoggerObservationQueueBackupV1: existing,
+                    gardenLoggerObservationQueueV1: existing,
+                },
+            });
+            prepareQueuedBulkWaterAndInspect(window);
+            queryElement(
+                window.document,
+                "#bulkQueueButton",
+                HTMLButtonElement
+            ).click();
+
+            expect(
+                window.localStorage.getItem("gardenLoggerObservationQueueV1")
+            ).toBe(existing);
+            expect(
+                window.localStorage.getItem(
+                    "gardenLoggerObservationQueueBackupV1"
+                )
+            ).toBe(existing);
+            expect(
+                queryElement(window.document, "#bulkCount", HTMLElement)
+                    .textContent
+            ).toBe("2 selected");
+            expect(
+                queryElement(
+                    window.document,
+                    "#bulkWaterAmount",
+                    HTMLInputElement
+                ).value
+            ).toBe("125");
+            expect(
+                queryElement(window.document, "#toast", HTMLElement).textContent
+            ).toMatch(reason);
+            expect(
+                calls.filter(({ method }) => method.startsWith("save"))
+            ).toHaveLength(0);
+        }
+    );
+
+    it("queues the clicked plants but keeps a selection edit made before the lock is granted", async () => {
+        expect.hasAssertions();
+
+        const { first, values } = createCrossTabLoggerPair();
+        await settleQueueLocks();
+        prepareQueuedBulkWaterAndInspect(first.window);
+        await settleQueueLocks();
+        const doc = first.window.document;
+        queryElement(doc, "#bulkQueueButton", HTMLButtonElement).click();
+
+        expect(values.has("gardenLoggerObservationQueueV1")).toBe(false);
+
+        queryElement(
+            doc,
+            '#bulkPlantList input[value="P02"]',
+            HTMLInputElement
+        ).click();
+        await settleQueueLocks();
+
+        const queue = parseStoredQueue(
+            values.get("gardenLoggerObservationQueueV1") ?? null
+        );
+
+        expect(queue.map(({ payload }) => payload.plantId)).toStrictEqual([
+            "P01",
+            "P02",
+        ]);
+        expect(queryElement(doc, "#bulkCount", HTMLElement).textContent).toBe(
+            "1 selected"
+        );
+        expect(
+            queryElement(
+                doc,
+                '#bulkPlantList input[value="P01"]',
+                HTMLInputElement
+            ).checked
+        ).toBe(true);
+        expect(
+            queryElement(
+                doc,
+                '#bulkPlantList input[value="P02"]',
+                HTMLInputElement
+            ).checked
+        ).toBe(false);
+        expect(
+            queryElement(doc, "#bulkWaterAmount", HTMLInputElement).value
+        ).toBe("125");
+    });
+
+    it("preserves individual cardinal endpoints despite later bootstrap changes", () => {
+        expect.hasAssertions();
+
+        const data = cardinalBootstrap();
+        const { calls, window } = createLoggerWindow({ bootstrapData: data });
+        chooseBulkRotation(window);
+        queryElement(
+            window.document,
+            '#bulkPlantList input[value="P02"]',
+            HTMLInputElement
+        ).click();
+        changeWorkflowSelect(window, "bulkRotationToFacing", "W");
+        queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        ).click();
+        const queued = parseStoredQueue(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        );
+
+        expect(queued.map(({ payload }) => payload)).toMatchObject([
+            {
+                plantId: "P01",
+                rotationDegrees: "270",
+                rotationFromFacing: "N",
+                rotationToFacing: "W",
+            },
+            {
+                plantId: "P02",
+                rotationDegrees: "180",
+                rotationFromFacing: "E",
+                rotationToFacing: "W",
+            },
+        ]);
+        expect(
+            queued.every(({ payload }) => !("rotationByPlant" in payload))
+        ).toBe(true);
+
+        Object.assign(required(data.plants[0]), {
+            potSetup: 3,
+            rotationFacing: null,
+        });
+        refreshWorkflow(window);
+        queryElement(
+            window.document,
+            "#queueSendButton",
+            HTMLButtonElement
+        ).click();
+
+        const batch = required(
+            calls.find(({ method }) => method === "saveWebObservationBatch")
+        );
+
+        expect(structuredClone(batch.args[0])).toStrictEqual(
+            queued.map(({ payload, requestId }) => ({ ...payload, requestId }))
+        );
+    });
+
+    it("retains a direct request rather than queueing it again under new IDs", () => {
+        expect.hasAssertions();
+
+        const { behaviors, calls, window } = createLoggerWindow();
+        behaviors.saveBulkCareObservation = ({ failure }) => {
+            failure({ message: "Google did not confirm this round" });
+        };
+        prepareQueuedBulkWaterAndInspect(window);
+        submitObservationForm(window, "bulkWaterForm");
+        const pending = required(
+            window.localStorage.getItem("gardenLoggerBulkPendingV1")
+        );
+
+        queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        ).click();
+
+        expect(window.localStorage.getItem("gardenLoggerBulkPendingV1")).toBe(
+            pending
+        );
+        expect(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        ).toBeNull();
+        expect(
+            calls.filter(({ method }) => method === "saveBulkCareObservation")
+        ).toHaveLength(1);
+        expect(
+            calls.some(({ method }) => method === "saveWebObservationBatch")
+        ).toBe(false);
+        expect(
+            queryElement(window.document, "#bulkCount", HTMLElement).textContent
+        ).toBe("2 selected");
+    });
+});
+
 describe("garden logger batch delivery and bounded retries", () => {
     afterEach(restoreLoggerMocks);
 
@@ -14906,11 +15187,9 @@ describe("garden logger Inspect and Light entries", () => {
         queryElement(window.document, `#${id}`, HTMLInputElement).value = value;
     }
 
-    /** @param {Window} window @param {string} [id] */
-    function submit(window, id = "entryForm") {
-        queryElement(window.document, `#${id}`, HTMLFormElement).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+    /** @param {Window} window */
+    function submit(window) {
+        submitObservationForm(window, "entryForm");
     }
 
     it("requires an observed condition for Inspect and excludes stale soil moisture", () => {
@@ -15396,7 +15675,7 @@ describe("garden logger Inspect and Light entries", () => {
         );
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
-        submit(window, "bulkWaterForm");
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             calls.some((call) => call.method === "saveBulkCareObservation")
@@ -15412,7 +15691,7 @@ describe("garden logger Inspect and Light entries", () => {
             "#bulkSoilMoisture",
             HTMLSelectElement
         ).value = "Dry";
-        submit(window, "bulkWaterForm");
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             required(
@@ -16148,13 +16427,7 @@ describe("garden logger expanded care events", () => {
         );
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
-        queryElement(
-            window.document,
-            "#bulkWaterForm",
-            HTMLFormElement
-        ).dispatchEvent(
-            new window.Event("submit", { bubbles: true, cancelable: true })
-        );
+        submitObservationForm(window, "bulkWaterForm");
 
         expect(
             required(

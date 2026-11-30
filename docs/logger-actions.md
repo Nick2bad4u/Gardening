@@ -20,7 +20,7 @@ Read alongside the [watering strategy](./watering-strategy.md), [weighing strate
 | Surface                                                      | Best use                                                                                                          | What happens after saving                                                                                                      |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Garden Entry Logger, single plant                            | Detailed observations, measurements, photos, repots, and several actions for the same pot.                        | Save now writes through Apps Script; Add to queue retains the entry on the device until the queue is sent and confirmed.       |
-| Garden Entry Logger, Bulk care                               | The same supported care action and shared details for selected pots.                                              | Creates separate observations for the selected plants; it does not turn them into a shared container.                          |
+| Garden Entry Logger, Bulk care                               | Supported care actions with shared details for selected pots.                                                     | Add round to queue keeps one entry per selected pot in the phone queue. Save now sends the round directly.                     |
 | Google Sheets Quick log (hidden compatibility sheet)         | Simple row-based entry of event, time, weight, dimensions, condition, notes, setup, and water application/amount. | The Save checkbox archives event-specific rows in History. It is not the full structured mobile form.                          |
 | AppSheet Log                                                 | Detailed phone or desktop form entry.                                                                             | Writes to App entries staging; the Apps Script bridge validates and archives the observation.                                  |
 | AppSheet Bulk Log                                            | Water, individual weights, combined Water + weigh, and supported shared-care rounds.                              | Writes to App bulk staging, then the bridge creates the per-plant History records.                                             |
@@ -244,6 +244,8 @@ direction yourself, or leave it unknown.
 **Bulk care** uses one target facing with a separate starting facing and turn
 preview for each selected pot. Review each pot rather than assuming they all
 start alike. Queued entries and retries retain their original per-pot endpoints.
+If a selected pot already has an earlier rotation or repot in the phone queue,
+send it and confirm it in History before queuing a new rotation for that pot.
 AppSheet **Bulk Log** uses the selected target and lets the bridge
 freeze each pot's recorded starting facing at the round's observation time.
 Unknown starts remain baseline records with blank amounts. Its hidden snapshot
@@ -505,7 +507,7 @@ Do not add private account details, addresses, or other unnecessary personal inf
 | Surface                      | Supported round                                                                                                      | Important distinction                                                                                                                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Mobile Bulk care             | Water, Mist, Check, Inspect, Rotation, Move, Environment, Clean, Prune, Propagate, Pest, Other                       | Inspect requires the entered shared condition for each selected plant. Use single-plant mode when observations differ; Leaf VPD, Temperature, Light, and Humidity are individual readings. |
-| Mobile single-plant queue    | Separate detailed entries for several pots                                                                           | This is how to collect different individual weights before sending the queue together. It is not one shared weight applied to every pot.                                                   |
+| Mobile phone queue           | Shared care rounds from Bulk care and separate detailed entries from single-plant mode                               | Use single-plant mode to queue individual weights. Both modes contribute entries to the same phone queue.                                                                                  |
 | AppSheet Bulk Log            | Water, Weigh, Water + weigh, Mist, Check, Inspect, Rotation, Move, Environment, Clean, Prune, Propagate, Pest, Other | Has dedicated per-plant weight fields; Inspect requires selected plants and shared condition. Leaf VPD, Temperature, Light, and Humidity are individual readings.                          |
 | Quick log bulk Event control | Applies an Event selection to input rows or clears those selections                                                  | Choosing an event across rows does not mean those observations were saved. Review and save the intended rows.                                                                              |
 
@@ -518,8 +520,9 @@ Shared bulk details must really be shared. In particular, a common water-volume 
 | Control or state                      | Meaning                                                                                                                                |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Add to queue                          | Retains the observation in the current browser/device for later submission.                                                            |
-| Send queue                            | Submits the retained observations. Keep them recoverable until Google confirms the result.                                             |
-| Save now                              | Submits the current observation immediately through the writer.                                                                        |
+| Add round to queue                    | The primary Bulk care action. Adds one entry per selected pot to the same phone queue.                                                 |
+| Send queue                            | Sends both modes' entries when online. Confirmed entries leave the queue. Unresolved entries stay for retry.                           |
+| Save now                              | Sends the current single-plant entry or bulk round immediately when online.                                                            |
 | Queued                                | A pending local observation exists; this is not yet proof of a canonical saved weight.                                                 |
 | Saved today                           | History confirms an eligible weight in the current local care day.                                                                     |
 | Not weighed today                     | A progress filter using the 4 a.m. care-day boundary. It neither logs a skipped action nor requires every remaining pot to be weighed. |
@@ -531,6 +534,20 @@ Shared bulk details must really be shared. In particular, a common water-volume 
 | Move to another plant                 | Reassigns that event to the selected plant and its valid pot setup, preserving the original entry in the audit trail.                  |
 | Delete entry                          | Removes the event from active history and calculations; a deletion record preserves its provenance and retry receipt.                  |
 | Exclude selected History observations | The Sheets menu previews selected records and marks confirmed exclusions Removed while retaining the audit trail.                      |
+
+In **Bulk care**, choose the pots and actions, enter the shared details, then
+tap **Add round to queue**. Pressing Enter to submit the form also queues the
+round. You can do this offline after the logger has loaded. Each queued pot
+keeps the original observation time, entered details, and any checked rotation
+facings. Several actions for the same pot occupy one queue slot for that round,
+even when they produce several History rows.
+
+The phone queue holds **50 entries total** across both modes. For example, a
+six-pot Water and Inspect round takes six slots. The logger checks space for
+the entire round and verifies local storage before clearing the form. If the
+round does not fit or storage fails, the form keeps its values. Use
+**Send queue** when connected. If only some pots are confirmed, retry the entries
+that remain on the phone.
 
 The maintained logger can retain an unfinished ordinary single-plant or bulk
 form. **Resume draft** restores it; **Discard draft** removes it deliberately. A draft
@@ -563,10 +580,10 @@ ranges extended before retrying; do not delete historical rows to make room.
 Retry the existing request after a connection problem rather than immediately creating a new observation. The queue and bridge use request identities to avoid duplicating a confirmed save. In AppSheet, use the receipt and supported retry/correction path; staging rows are not a second editable History.
 
 Returning to the logger or receiving an error does not establish that an earlier
-save stopped. Keep its values and retry **Save now** or the bulk Save button to
-confirm the same request. To deliberately start over, use **Clear entry** or
-**Clear round** and review the warning: the earlier save may still appear in
-History. Check History before recreating the same observation. If browser
+save stopped. Keep its values and retry **Save now** to confirm the same request.
+To deliberately start over, use **Clear entry** or **Clear round** and review
+the warning about a late save. Check History before recreating the same
+observation. If browser
 storage cannot clear a confirmed save's recovery record, the logger retains it
 and reports the problem so a retry stays tied to that original request.
 
