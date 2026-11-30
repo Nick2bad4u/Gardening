@@ -117,7 +117,7 @@
         "@types/react-dom": "^19.3.0",
         "@vitest/browser-playwright": "^4.1.11",
         "@vitest/coverage-v8": "^4.1.11",
-        "astro": "^7.3.7",
+        "astro": "^7.4.7",
         "attw-config-nick2bad4u": "^1.0.0",
         "axe-core": "^4.14.0",
         "eslint": "^10.12.0",
