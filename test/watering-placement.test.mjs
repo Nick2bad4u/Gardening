@@ -38,7 +38,7 @@ describe("watering placement source", () => {
         ).toStrictEqual([
             "P12",
             "P14",
-            "P27",
+            "P26",
             "P15",
             "P10",
             "P17",
@@ -57,7 +57,7 @@ describe("watering placement source", () => {
             "P04",
             "P06",
             "P23",
-            "P26",
+            "P27",
             "P18",
             "P03",
         ]);

@@ -42,6 +42,33 @@ Each **P01–P32 and P35–P38** page in that snapshot also has a **Time between
 **A109**. The bars show whole days between watering dates, with the later date
 under each bar. See the [watering-interval chart guide](INSIGHTS-CHARTS.md#time-between-waterings).
 
+## November 29 Eve's needle and Black Widow position swap
+
+The owner confirmed that **H3 / P26 Eve's needle** moved from R4C4 to
+**R1C3**, the open south edge, and **G1 / P27 Black Widow** moved from R1C3
+to **R4C4**. The [current placement map](../../docs/layouts/table-placement-research.md)
+uses the view facing the window. The swap is a light-position trial, and light
+at the new positions remains unmeasured.
+
+The native Drive workbook backup preceded two ordinary, single-plant Move
+saves. History records the changes in rows **2569–2570** at approximately
+**9:31 p.m. EST**, using the owner's confirmation time. The new records have
+distinct request IDs. Both plants retain setup 1 and their existing rotation
+history. The logger receipt and the canonical History readback both
+confirmed the saves.
+
+The readback verified **2,569 unique observation IDs** across **2,108 request
+groups**. All **177,123 original History input positions** matched the native
+backup and the pre-save capture. Staging still held 38 Saved entries and zero
+bulk entries. The two location summaries updated, and workbook analytics
+returned Ready. The comparison covered captured formulas, formats, and
+validations.
+
+Logger **5.48.4** updates the two slots in both Table pickers. The public
+watering and placement maps use the same maintained positions. The November
+11 illustrations remain dated references. The logger badge reports the
+version served at the production URL.
+
 ## November 29 usual fertilizer doses
 
 The owner accepted **0.6 mL Foliage-Pro 9-3-6 per US gallon** at each eligible

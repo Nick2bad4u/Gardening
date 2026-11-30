@@ -70,12 +70,12 @@ hairs or spines. Look for those buds emerging near the crown.
 
 ## Care in this collection
 
-| Topic               | Practical starting approach                                                                                                                                                                                                                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grow-light position | **Photo-matched R1C3 · Bright.** September 15, 2026 photo reference: six-column/four-row front grid, facing the window. Front-center bright position; dark color and variegation do not establish a shade requirement. See the [current placement guide](../../layouts/table-placement-research.md). |
-| Water               | Let the root zone dry before watering, using pot-weight trends and plant firmness together. The larger pot can remain damp below a dry surface.                                                                                                                                                      |
-| Pot and mix         | 4 × 4 × 3.7-inch round pot with Molly's Succulent Mix and approximately 20% added perlite (owner estimate). Keep drainage clear and avoid persistent moisture around the base.                                                                                                                       |
-| Color               | Judge new scars, bleaching, or translucence separately from stable dark purple and green variegation.                                                                                                                                                                                                |
+| Topic               | Practical starting approach                                                                                                                                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grow-light position | **R4C4 · Bright.** Owner-confirmed November 29, 2026 swap with H3 / P26 Eve's needle from R1C3. Compare light at the crown, keep it clear of trailing stems, and watch for new bleaching. See the [current placement guide](../../layouts/table-placement-research.md). |
+| Water               | Let the root zone dry before watering, using pot-weight trends and plant firmness together. The larger pot can remain damp below a dry surface.                                                                                                                         |
+| Pot and mix         | 4 × 4 × 3.7-inch round pot with Molly's Succulent Mix and approximately 20% added perlite (owner estimate). Keep drainage clear and avoid persistent moisture around the base.                                                                                          |
+| Color               | Judge new scars, bleaching, or translucence separately from stable dark purple and green variegation.                                                                                                                                                                   |
 
 ## Rotation, propagation, and watch points
 
@@ -88,6 +88,8 @@ hairs or spines. Look for those buds emerging near the crown.
 - Keep the plant above freezing and away from standing water.
 
 ## Sources
+
+- Owner confirmation, November 29, 2026: Black Widow moved from R1C3 to R4C4 in the swap with Eve's needle. Exposure at the new position remains unmeasured.
 
 - Owner observations, August 28–29 and September 20, 2026: receipt, repotting, substrate condition, scale/ruler measurements, and estimated Molly's Succulent Mix/perlite blend.
 

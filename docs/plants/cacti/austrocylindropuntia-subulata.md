@@ -74,12 +74,12 @@ _Cylindropuntia_.
 
 ## Care in this collection
 
-| Topic               | Practical starting approach                                                                                                                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Grow-light position | **Photo-matched R4C4 · High.** September 15, 2026 photo reference: six-column/four-row front grid, facing the window. Back row of small pots, near the shared cactus; preserve clear light and separation from trailing stems. See the [current placement guide](../../layouts/table-placement-research.md). |
-| Water               | Let the root zone dry before watering, using pot-weight trends and plant firmness together. The larger pot can remain damp below a dry surface.                                                                                                                                                              |
-| Pot and mix         | 4 × 4 × 3.7-inch round pot with Molly's Succulent Mix and approximately 20% added perlite (owner estimate). Keep drainage clear and avoid persistent moisture around the base.                                                                                                                               |
-| Long-term size      | Keep it where future height and branching will not crowd the fixture or snag nearby plants.                                                                                                                                                                                                                  |
+| Topic               | Practical starting approach                                                                                                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grow-light position | **R1C3 · Bright trial.** Owner-confirmed November 29, 2026 swap with G1 / P27 Black Widow from R4C4. The open south edge may reduce light at the reddened tip. Compare exposure and watch new growth. See the [current placement guide](../../layouts/table-placement-research.md). |
+| Water               | Let the root zone dry before watering, using pot-weight trends and plant firmness together. The larger pot can remain damp below a dry surface.                                                                                                                                     |
+| Pot and mix         | 4 × 4 × 3.7-inch round pot with Molly's Succulent Mix and approximately 20% added perlite (owner estimate). Keep drainage clear and avoid persistent moisture around the base.                                                                                                      |
+| Long-term size      | Keep it where future height and branching will not crowd the fixture or snag nearby plants.                                                                                                                                                                                         |
 
 ## Rotation, propagation, and watch points
 
@@ -91,6 +91,8 @@ _Cylindropuntia_.
 - Watch for mealybugs or scale around tubercles and stem joints.
 
 ## Sources
+
+- Owner observation and photos, November 29, 2026: redness at the very top, with unchanged lamp settings and an open south edge visible in the photos. The November 29 confirmation records the swap with Black Widow. The new exposure and cause of the reddening remain unverified.
 
 - Owner observations, August 28–29 and September 20, 2026: receipt, repotting, substrate condition, scale/ruler measurements, and estimated Molly's Succulent Mix/perlite blend.
 
