@@ -28164,11 +28164,6 @@
                     notes: $("bulkNotes").value.trim(),
                     entrySource: state.bulkEntrySource,
                 };
-                if (payload.plantIds.length !== state.bulkSelected.size)
-                    throw entryValidationError(
-                        "A selected plant is missing from the current list. Review the selection before continuing.",
-                        ["plantIds"]
-                    );
                 validateCareDetails(payload);
                 if (
                     state.bulkEvents.has("Water") &&
@@ -28262,6 +28257,11 @@
                     requireNoDirectSave();
                     const { plantIds, rotationByPlant, ...shared } =
                         bulkPayload();
+                    if (plantIds.length !== state.bulkSelected.size)
+                        throw entryValidationError(
+                            "A selected plant is missing from the current list. Review the selection before continuing.",
+                            ["plantIds"]
+                        );
                     const payloads = plantIds.map((plantId) => ({
                         ...shared,
                         ...rotationByPlant?.[plantId],
