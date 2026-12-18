@@ -2583,11 +2583,18 @@
             }
 
             .fields.nutrient-dose-fields {
-                display: grid;
-                grid-template-columns:
-                    [dose-start] minmax(0, 1fr)
-                    [dose-end unit-start] minmax(0, 1.6fr) [unit-end];
+                display: flex;
+                flex-wrap: wrap;
                 gap: 10px;
+                overflow-wrap: anywhere;
+
+                & > .field {
+                    flex: 1 1 6.25rem;
+
+                    &:last-child {
+                        flex: 1.6 1 10rem;
+                    }
+                }
             }
 
             .nutrient-preference-actions {

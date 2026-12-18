@@ -37,7 +37,7 @@ const expectContentFits = async (page: Readonly<Page>) => {
                         `Document: ${root.scrollWidth}px in ${root.clientWidth}px`
                     );
                 for (const element of document.querySelectorAll<HTMLElement>(
-                    ".queue-header, .queue-tools, .queue-item, .mist-target"
+                    ".queue-header, .queue-tools, .queue-item, .mist-target, .nutrient-dose-fields, .nutrient-dose-fields .field"
                 )) {
                     if (element.getClientRects().length === 0) continue;
                     if (element.scrollWidth > element.clientWidth + 1)
@@ -130,7 +130,7 @@ test.describe("logger text enlargement", { tag: "@logger" }, () => {
                 1.5,
                 2,
             ]) {
-                test(`queue and Mist controls fit ${width}px ${theme} at ${textScale * 100}% text`, async ({
+                test(`queue, nutrient and Mist controls fit ${width}px ${theme} at ${textScale * 100}% text`, async ({
                     page,
                 }) => {
                     await page.setViewportSize({ height: 900, width });
