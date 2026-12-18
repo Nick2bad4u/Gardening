@@ -19420,6 +19420,7 @@
                     bulkRotationState: "{}",
                     wateringApplication: WATERING_APPLICATION_OPTIONS[0],
                     bulkWateringApplication: WATERING_APPLICATION_OPTIONS[0],
+                    bulkNutrientsUsed: true,
                     leafVpdSource: "Calculated",
                 };
                 return Object.entries(
@@ -19885,6 +19886,10 @@
                     : "No";
             }
 
+            function defaultNutrientUse(prefix) {
+                return prefix === "bulk" ? "Yes" : "No";
+            }
+
             function nutrientPreferences() {
                 if (nutrientSync.preferences) return nutrientSync.preferences;
                 try {
@@ -19962,7 +19967,8 @@
                         !state.saving &&
                         !state.pendingSave &&
                         !readBulkPendingSave() &&
-                        nutrientUseValue(prefix) !== "Yes" &&
+                        nutrientUseValue(prefix) ===
+                            defaultNutrientUse(prefix) &&
                         !entryDrafts.current[mode] &&
                         JSON.stringify(
                             comparableOrdinaryDraft(ordinaryDraftSnapshot(mode))
@@ -20170,6 +20176,7 @@
                     "";
                 applyNutrientState(
                     {
+                        nutrientsUsed: defaultNutrientUse(prefix),
                         nutrientProduct: product,
                         nutrientAmount: saved.doses?.[product] || "",
                     },

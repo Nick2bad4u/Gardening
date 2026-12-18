@@ -166,6 +166,12 @@ for (const theme of ["dark", "light"] as const) {
                 });
                 await form.getByRole("checkbox", { name: /P01/v }).check();
                 await form
+                    .getByRole("checkbox", {
+                        exact: true,
+                        name: "Add nutrients",
+                    })
+                    .uncheck();
+                await form
                     .getByRole("button", { exact: true, name: "Mist" })
                     .click();
                 await form

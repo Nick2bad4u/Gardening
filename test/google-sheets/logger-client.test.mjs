@@ -7301,6 +7301,15 @@ describe("garden logger single-save and watering-round recovery for bulk request
             "#bulkResetButton",
             HTMLButtonElement
         ).click();
+        const nutrients = queryElement(
+            window.document,
+            "#bulkNutrientsUsed",
+            HTMLInputElement
+        );
+
+        expect(nutrients.checked).toBe(true);
+
+        nutrients.click();
         checkbox.checked = true;
         checkbox.dispatchEvent(new window.Event("change", { bubbles: true }));
         queryElement(window.document, "#bulkNotes", HTMLTextAreaElement).value =
@@ -7431,11 +7440,15 @@ describe("garden logger legacy nutrient pending compatibility", () => {
             prepareNutrientRetry(first.window, mode, true);
             const formId = isBulk ? "bulkWaterForm" : "entryForm";
             const checkboxId = isBulk ? "bulkNutrientsUsed" : "nutrientsUsed";
-            queryElement(
+            const checkbox = queryElement(
                 first.window.document,
                 `#${checkboxId}`,
                 HTMLInputElement
-            ).click();
+            );
+            checkbox.checked = true;
+            checkbox.dispatchEvent(
+                new first.window.Event("change", { bubbles: true })
+            );
             changeWorkflowSelect(
                 first.window,
                 isBulk ? "bulkNutrientProduct" : "nutrientProduct",
@@ -7489,7 +7502,7 @@ describe("garden logger legacy nutrient pending compatibility", () => {
 describe("garden logger nutrient preferences", () => {
     afterEach(restoreLoggerMocks);
 
-    it("starts watering with nutrients off and ignores the old session opt-in", () => {
+    it("defaults only bulk watering to nutrients and ignores the old session opt-in", () => {
         expect.hasAssertions();
 
         const { window } = createLoggerWindow({
@@ -7504,12 +7517,19 @@ describe("garden logger nutrient preferences", () => {
                 );
             },
         });
-        for (const id of ["nutrientsUsed", "bulkNutrientsUsed"]) {
-            expect(
-                queryElement(window.document, `#${id}`, HTMLInputElement)
-                    .checked
-            ).toBe(false);
-        }
+
+        expect(
+            queryElement(window.document, "#nutrientsUsed", HTMLInputElement)
+                .checked
+        ).toBe(false);
+        expect(
+            queryElement(
+                window.document,
+                "#bulkNutrientsUsed",
+                HTMLInputElement
+            ).checked
+        ).toBe(true);
+
         queryElement(
             window.document,
             '#eventChips [data-event="Water"]',
@@ -7591,7 +7611,7 @@ describe("garden logger nutrient preferences", () => {
                 "#bulkNutrientsUsed",
                 HTMLInputElement
             ).checked
-        ).toBe(false);
+        ).toBe(true);
         expect(
             window.localStorage.getItem("gardenLoggerNutrientPreferencesV1")
         ).toBe(saved);
@@ -7613,7 +7633,7 @@ describe("garden logger nutrient preferences", () => {
                     prefix ? "#bulkNutrientsUsed" : "#nutrientsUsed",
                     HTMLInputElement
                 ).checked
-            ).toBe(false);
+            ).toBe(prefix === "bulk");
         }
         enterWorkflowValue(reloaded, "nutrientDose", "0.1");
         queryElement(
@@ -7685,7 +7705,7 @@ describe("garden logger nutrient preferences", () => {
         );
     });
 
-    it("keeps a recovered custom nutrient description exactly without enabling the other form", () => {
+    it("keeps a recovered custom nutrient description isolated from bulk defaults", () => {
         expect.hasAssertions();
 
         const { window } = createLoggerWindow({
@@ -7712,7 +7732,14 @@ describe("garden logger nutrient preferences", () => {
                 "#bulkNutrientsUsed",
                 HTMLInputElement
             ).checked
-        ).toBe(false);
+        ).toBe(true);
+        expect(
+            queryElement(
+                window.document,
+                "#bulkNutrientAmount",
+                HTMLInputElement
+            ).value
+        ).toBe("");
         expect(
             queryElement(window.document, "#nutrientUnit", HTMLSelectElement)
                 .value
@@ -7778,7 +7805,7 @@ describe("garden logger nutrient preferences", () => {
                 "#bulkNutrientsUsed",
                 HTMLInputElement
             ).checked
-        ).toBe(false);
+        ).toBe(true);
         expect(
             queryElement(reloaded.document, "#nutrientAmount", HTMLInputElement)
                 .value
@@ -7829,7 +7856,62 @@ describe("garden logger nutrient preferences", () => {
         ).toBe(true);
     });
 
-    it("resets nutrients after bulk save while retaining the saved usual dose", () => {
+    it("keeps plain water through refresh and draft recovery, then resets after queueing", () => {
+        expect.hasAssertions();
+
+        const service = createNutrientService(initialSharedNutrients);
+        const first = createLoggerWindow({
+            nutrientBehaviors: service.behaviors,
+        });
+        prepareNutrientRetry(first.window, "bulk", true);
+        const nutrients = queryElement(
+            first.window.document,
+            "#bulkNutrientsUsed",
+            HTMLInputElement
+        );
+        nutrients.click();
+        refreshWorkflow(first.window);
+
+        expect(nutrients.checked).toBe(false);
+
+        first.window.dispatchEvent(new first.window.Event("pagehide"));
+        const { window } = createLoggerWindow({
+            nutrientBehaviors: service.behaviors,
+            storage: copyLoggerStorage(first.window),
+        });
+        const restored = queryElement(
+            window.document,
+            "#bulkNutrientsUsed",
+            HTMLInputElement
+        );
+
+        expect(restored.checked).toBe(true);
+
+        queryElement(
+            window.document,
+            "#entryDraftResume",
+            HTMLButtonElement
+        ).click();
+
+        expect(restored.checked).toBe(false);
+
+        queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        ).click();
+        const queue = parseStoredQueue(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        );
+
+        expect(required(queue[0]).payload).toMatchObject({
+            events: ["Water"],
+            nutrientsUsed: "No",
+        });
+        expect(restored.checked).toBe(true);
+    });
+
+    it("restores the usual dose after a bulk save with a one-off dose", () => {
         expect.hasAssertions();
 
         const { behaviors, calls, window } = createLoggerWindow({
@@ -7850,18 +7932,14 @@ describe("garden logger nutrient preferences", () => {
             "#bulkPlantList input[type='checkbox']",
             HTMLInputElement
         ).click();
-        queryElement(
-            window.document,
-            "#bulkNutrientsUsed",
-            HTMLInputElement
-        ).click();
+        enterWorkflowValue(window, "bulkNutrientDose", "0.25");
         behaviors.saveBulkCareObservation = ({ success }) => {
             success({ message: "Bulk care saved." });
         };
         submitObservationForm(window, "bulkWaterForm");
 
         expect(lastObservationSave(calls)).toMatchObject({
-            nutrientAmount: "0.5 g per gallon",
+            nutrientAmount: "0.25 g per gallon",
             nutrientsUsed: "Yes",
         });
         expect(
@@ -7870,7 +7948,7 @@ describe("garden logger nutrient preferences", () => {
                 "#bulkNutrientsUsed",
                 HTMLInputElement
             ).checked
-        ).toBe(false);
+        ).toBe(true);
         expect(
             queryElement(window.document, "#bulkNutrientDose", HTMLInputElement)
                 .value
@@ -9019,7 +9097,7 @@ describe("garden logger kept nutrient selections", () => {
                     "#bulkNutrientsUsed",
                     HTMLInputElement
                 ).checked
-            ).toBe(false);
+            ).toBe(true);
         }
     );
 
@@ -9133,7 +9211,7 @@ describe("garden logger shared nutrient synchronization", () => {
         expect(currentNutrientDose(window)).toBe("0.5");
     });
 
-    it("loads a saved dose on a different browser with nutrients still off", () => {
+    it("loads a saved dose on a different browser with only bulk nutrients checked", () => {
         expect.hasAssertions();
 
         const service = createNutrientService();
@@ -9160,7 +9238,7 @@ describe("garden logger shared nutrient synchronization", () => {
                 "#bulkNutrientsUsed",
                 HTMLInputElement
             ).checked
-        ).toBe(false);
+        ).toBe(true);
         expect(
             queryElement(
                 computer.window.document,
@@ -13875,7 +13953,6 @@ function prepareQueuedBulkWaterAndInspect(window) {
         '#bulkEventChips [data-event="Inspect"]',
         HTMLButtonElement
     ).click();
-    queryElement(doc, "#bulkNutrientsUsed", HTMLInputElement).click();
     changeWorkflowSelect(window, "bulkNutrientProduct", "MSU 13-3-15");
     enterWorkflowValue(window, "bulkNutrientDose", "0.50");
     changeWorkflowSelect(window, "bulkNutrientUnit", "g per gallon");

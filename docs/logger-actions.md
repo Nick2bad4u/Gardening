@@ -292,15 +292,16 @@ Partial and Spot waterings remain real Water events, but do not qualify for the 
 
 There is no separate Fertilize event button. The structured nutrient record belongs to Water. Do not create a fictional watering to document a different activity; use Other with an accurate note when appropriate.
 
-In the logger, **Add nutrients** starts unchecked. Check it only when the
-watering actually included nutrients. With **Keep selected events and nutrient
-settings after saving** checked, the single-plant form retains that choice,
-product, and exact amount after saving or queuing, including when advancing to
-the next plant. Adjust them whenever the next watering differs. Saving or queuing
-with **Keep selected** unchecked, explicit **Clear**, and bulk completion reset
-nutrient entry.
-A resumed draft retains its original choice. Saved usual doses never opt in on
-their own.
+In **Bulk care**, **Add nutrients** starts checked for each new watering.
+Uncheck it for plain water. Check the product and dose before saving because
+the same mix applies to every selected pot. Saving, queuing, or clearing the
+round restores the checked default.
+
+The single-plant form starts unchecked. With **Keep selected events and nutrient
+settings after saving** checked, it retains your choice, product, and exact
+amount after saving or queuing, including when advancing to the next plant.
+Otherwise it resets to unchecked. **Clear** also resets it. In both modes,
+a resumed draft retains its original choice.
 
 Choose the product, enter the numeric dose, and choose its units separately.
 **Save as usual dose** saves that product's dose in your private logger account,

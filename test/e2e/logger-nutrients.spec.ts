@@ -225,19 +225,42 @@ const checkReloadedDose = async (
         .toHaveValue("0.5");
 };
 
+const expectBulkDefaults = async (bulk: Readonly<Locator>) => {
+    const dose = bulk.getByLabel("Dose", { exact: true });
+    await expect
+        .soft(bulk.getByRole("checkbox", { name: nutrientCheckboxName }))
+        .toBeChecked();
+    await expect
+        .soft(bulk.getByLabel(nutrientProductName, { exact: true }))
+        .toHaveValue(nutrientProduct);
+    await expect.soft(dose).toBeVisible();
+    await expect.soft(dose).toHaveValue("0.5");
+};
+
 const checkBulkDose = async (page: Readonly<Page>) => {
     await page.getByRole("tab", { exact: true, name: "Bulk care" }).click();
     const bulk = page.getByRole("form", { name: "Bulk care entry" });
-    await expect
-        .soft(bulk.getByRole("checkbox", { name: nutrientCheckboxName }))
-        .not.toBeChecked();
-    await bulk.getByRole("checkbox", { name: nutrientCheckboxName }).check();
+    const nutrients = bulk.getByRole("checkbox", {
+        name: nutrientCheckboxName,
+    });
+    await expectBulkDefaults(bulk);
+    await nutrients.uncheck();
+    await expect.soft(bulk.getByLabel("Dose", { exact: true })).toBeHidden();
+    await bulk.getByRole("checkbox", { name: /P03/v }).check();
     await bulk
-        .getByLabel(nutrientProductName, { exact: true })
-        .selectOption(nutrientProduct);
-    await expect
-        .soft(bulk.getByLabel("Dose", { exact: true }))
-        .toHaveValue("0.5");
+        .getByRole("button", { exact: true, name: "Add round to queue" })
+        .click();
+    await expectBulkDefaults(bulk);
+    expect.soft(await readLastPayload(page)).toMatchObject({
+        events: ["Water"],
+        nutrientsUsed: "No",
+        plantId: "P03",
+    });
+    await nutrients.uncheck();
+    await bulk
+        .getByRole("button", { exact: true, name: "Clear round" })
+        .click();
+    await expectBulkDefaults(bulk);
 };
 
 for (const width of [390, 1280]) {

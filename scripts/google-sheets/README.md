@@ -5727,9 +5727,11 @@ order below the grid. Search and Not weighed today preserve empty table slots
 instead of moving the remaining pots. Each picker remembers its own mode.
 Selected round events can
 be retained between plants; weight state is inferred and has no manual control.
-New waterings start with **Add nutrients** unchecked in both entry modes.
-Confirmed saves, queue additions, and cleared forms reset that choice; explicitly
-resumed drafts and pending requests retain their recorded choice. Each product
+Starting with Logger **5.48.5**, new bulk waterings have **Add nutrients**
+checked. Uncheck it for plain water. Saving, queuing, or clearing a bulk round
+restores that default. Single-plant waterings start unchecked. **Keep selected**
+retains the single-plant choice and mix after saving or queuing. Resumed drafts
+and pending requests retain their recorded choice in both modes. Each product
 can have a shared usual dose, saved with **Save as usual dose** and recalled
 with **Use saved dose**. The private logger uses one dedicated ScriptProperties
 record, with browser caching for offline use. Opening/returning to the logger or
