@@ -304,7 +304,9 @@ describe("logger action selection context", () => {
 
             expect(bootstrap.actionContextsAvailable).toBe(true);
             expect(firstPlant.rotationFacing).toMatchObject({
+                degrees: 90,
                 facing: "E",
+                fromFacing: "N",
                 observationId: "recorded-facing",
                 observedAt: "2026-09-04T12:00:00.000Z",
                 potSetup: 1,

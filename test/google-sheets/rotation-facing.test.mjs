@@ -947,7 +947,9 @@ describe("recorded facing read model", () => {
         );
 
         expect(structuredClone(model.get("P01"))).toStrictEqual({
+            degrees: 90,
             facing: "S",
+            fromFacing: "E",
             observationId: "current-facing-001:1:rotation",
             observedAt: observedAt.toISOString(),
             potSetup: 2,
@@ -973,10 +975,108 @@ describe("recorded facing read model", () => {
         );
 
         expect(model.get("P01")).toMatchObject({
+            degrees: 90,
             facing: "",
             observationId: "legacy-later-002:1:rotation",
             observedAt: "2026-11-13T12:00:00.000Z",
         });
+    });
+
+    it("keeps the last real turn when a newer confirmation was logged before a backdated turn", () => {
+        expect.hasAssertions();
+
+        const api = runtime();
+        const rows = [
+            rotationRow(
+                api,
+                { rotationFromFacing: "W", rotationToFacing: "W" },
+                "facing-confirmed-001",
+                2,
+                { observationDate: new Date("2026-11-13T12:00:00Z") }
+            ),
+            rotationRow(
+                api,
+                { rotationFromFacing: "N", rotationToFacing: "W" },
+                "facing-turn-002",
+                3
+            ),
+            rotationRow(api, { rotationDegrees: 90 }, "earlier-turn-003", 4, {
+                observationDate: new Date("2026-11-11T12:00:00Z"),
+            }),
+            rotationRow(
+                api,
+                { rotationDegrees: 180 },
+                "old-setup-turn-004",
+                5,
+                {
+                    observationDate: new Date("2026-11-13T10:00:00Z"),
+                    potSetup: 2,
+                }
+            ),
+        ];
+        const model = api.webRotationReadModelsFromRows_(
+            rows,
+            new Map([["P01", 1]]),
+            now
+        );
+
+        expect(model.get("P01")).toMatchObject({
+            degrees: 0,
+            facing: "W",
+            fromFacing: "W",
+            lastTurn: {
+                degrees: 270,
+                facing: "W",
+                fromFacing: "N",
+                observedAt: observedAt.toISOString(),
+            },
+            observedAt: "2026-11-13T12:00:00.000Z",
+        });
+    });
+
+    it("keeps unknown starts distinct from zero and degree-only turns independent of cardinal baselines", () => {
+        expect.hasAssertions();
+
+        const api = runtime();
+        const legacy = rotationRow(
+            api,
+            { rotationDegrees: 45 },
+            "degrees-001",
+            2
+        );
+        const baseline = rotationRow(
+            api,
+            { rotationToFacing: "S" },
+            "baseline-002",
+            3
+        );
+        const setups = new Map([["P01", 1]]);
+        const model = api.webRotationReadModelsFromRows_(
+            [legacy, baseline],
+            setups,
+            now
+        );
+
+        expect(structuredClone(model.get("P01"))).toStrictEqual({
+            facing: "S",
+            lastTurn: {
+                degrees: 45,
+                facing: "",
+                fromFacing: "",
+                observedAt: observedAt.toISOString(),
+            },
+            observationId: "baseline-002:1:rotation",
+            observedAt: observedAt.toISOString(),
+            potSetup: 1,
+        });
+
+        legacy[35] = "Removed";
+
+        expect(
+            api
+                .webRotationReadModelsFromRows_([legacy, baseline], setups, now)
+                .get("P01")
+        ).not.toHaveProperty("lastTurn");
     });
 
     it("uses observation time for backdated entries and correction-root order for ties", () => {

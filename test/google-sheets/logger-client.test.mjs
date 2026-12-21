@@ -8344,8 +8344,406 @@ describe("garden logger Repot rotation origins", () => {
     );
 });
 
+describe("garden logger bulk rotation filter", () => {
+    afterEach(restoreLoggerMocks);
+
+    /** @param {Window} window */
+    function selectBothForRotation(window) {
+        chooseBulkRotation(window);
+        queryElement(
+            window.document,
+            '#bulkPlantList input[value="P02"]',
+            HTMLInputElement
+        ).click();
+        return queryElement(
+            window.document,
+            "#bulkRotationFilter",
+            HTMLButtonElement
+        );
+    }
+
+    /** @param {Window} window */
+    function visiblePlants(window) {
+        return queryElements(
+            window.document,
+            "#bulkPlantList [data-bulk-plant-id]:not([hidden])",
+            HTMLElement
+        ).map((element) => element.dataset["bulkPlantId"]);
+    }
+
+    it("requires a target and restores hidden selections and manual origins when switched off", () => {
+        expect.hasAssertions();
+
+        const { window } = createLoggerWindow({
+            bootstrapData: cardinalBootstrap(),
+        });
+        const filter = selectBothForRotation(window);
+
+        expect(filter.textContent).toContain("Hide already facing target");
+        expect(filter.getAttribute("aria-pressed")).toBe("false");
+        expect(filter.disabled).toBe(true);
+
+        changeWorkflowSelect(window, "bulkRotationFrom-P01", "E");
+        changeWorkflowSelect(window, "bulkRotationFrom-P02", "W");
+        changeWorkflowSelect(window, "bulkRotationToFacing", "E");
+
+        expect(filter.disabled).toBe(false);
+        expect(visiblePlants(window)).toStrictEqual(["P01", "P02"]);
+
+        filter.click();
+
+        expect(filter.getAttribute("aria-pressed")).toBe("true");
+        expect(visiblePlants(window)).toStrictEqual(["P02"]);
+        expect(
+            window.document.querySelector("#bulkRotationFrom-P01")
+        ).toBeNull();
+        expect(
+            queryElement(
+                window.document,
+                "#bulkRotationFrom-P02",
+                HTMLSelectElement
+            ).value
+        ).toBe("W");
+        expect(
+            queryElement(window.document, "#bulkCount", HTMLElement).textContent
+        ).toBe("1 selected · 1 skipped");
+
+        filter.click();
+
+        expect(visiblePlants(window)).toStrictEqual(["P01", "P02"]);
+        expect(
+            queryElement(
+                window.document,
+                "#bulkRotationFrom-P01",
+                HTMLSelectElement
+            ).value
+        ).toBe("E");
+        expect(
+            queryElement(window.document, "#bulkCount", HTMLElement).textContent
+        ).toContain("2 selected");
+
+        changeWorkflowSelect(window, "bulkRotationMode", "degrees");
+
+        expect(filter.hidden).toBe(true);
+    });
+
+    it("excludes matching plants from the entire saved round and its rotation endpoints", () => {
+        expect.hasAssertions();
+
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-09-06T12:00:00Z"));
+        const data = cardinalBootstrap();
+        const plant = required(data.plants[0]);
+        plant.actionContexts = {
+            Clean: {
+                details: { notes: "Removed old leaf" },
+                method: "Observed",
+                observationId: "fixture-clean",
+                observedAt: "2026-09-05T12:00:00Z",
+                potSetup: plant.potSetup,
+                quality: "Observed",
+            },
+        };
+        const { calls, window } = createLoggerWindow({ bootstrapData: data });
+        const filter = selectBothForRotation(window);
+        queryElement(
+            window.document,
+            '#bulkEventChips [data-event="Clean"]',
+            HTMLButtonElement
+        ).click();
+        changeWorkflowSelect(window, "bulkRotationToFacing", "E");
+        const panel = queryElement(
+            window.document,
+            "#bulkRecordedContext",
+            HTMLDetailsElement
+        );
+        panel.open = true;
+        panel.dispatchEvent(new window.Event("toggle"));
+
+        expect(panel.hidden).toBe(false);
+        expect(panel.textContent).toContain("Yellow tower cactus");
+
+        filter.click();
+
+        expect(panel.textContent).not.toContain("Yellow tower cactus");
+        expect(panel.textContent).toContain("Clean · Removed old leaf");
+        expect(panel.textContent).toContain("1 d 0 h since last entry");
+
+        submitObservationForm(window, "bulkWaterForm");
+        const saved = lastObservationSave(calls);
+
+        expect(saved).toMatchObject({
+            events: ["Rotation", "Clean"],
+            plantIds: ["P01"],
+            rotationByPlant: {
+                P01: {
+                    rotationDegrees: "90",
+                    rotationFromFacing: "N",
+                    rotationToFacing: "E",
+                },
+            },
+        });
+        expect(saved.rotationByPlant).not.toHaveProperty("P02");
+    });
+
+    it("keeps the filter through a draft, blocks empty rounds and selects only visible table pots", () => {
+        expect.hasAssertions();
+
+        const data = cardinalBootstrap();
+        const first = createLoggerWindow({ bootstrapData: data });
+        chooseBulkRotation(first.window);
+        changeWorkflowSelect(first.window, "bulkRotationToFacing", "N");
+        queryElement(
+            first.window.document,
+            "#bulkRotationFilter",
+            HTMLButtonElement
+        ).click();
+        first.window.dispatchEvent(new first.window.Event("pagehide"));
+        const { window } = createLoggerWindow({
+            bootstrapData: data,
+            storage: copyLoggerStorage(first.window),
+        });
+        queryElement(
+            window.document,
+            "#entryDraftResume",
+            HTMLButtonElement
+        ).click();
+        const button = queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        );
+        const queueKey = "gardenLoggerObservationQueueV1";
+
+        expect(visiblePlants(window)).toStrictEqual(["P02"]);
+
+        button.click();
+
+        expect(window.localStorage.getItem(queueKey)).toBeNull();
+        expect(window.document.body.textContent).toContain(
+            "All selected pots already face the target"
+        );
+
+        queryElement(
+            window.document,
+            "#bulkTablePickerMode",
+            HTMLButtonElement
+        ).click();
+        queryElement(
+            window.document,
+            "#bulkSelectVisible",
+            HTMLButtonElement
+        ).click();
+
+        expect(visiblePlants(window)).toStrictEqual(["P02"]);
+
+        button.click();
+        const queued = parseStoredQueue(window.localStorage.getItem(queueKey));
+
+        expect(queued.map((entry) => entry.payload.plantId)).toStrictEqual([
+            "P02",
+        ]);
+        expect(
+            queryElement(
+                window.document,
+                "#bulkRotationFilter",
+                HTMLButtonElement
+            ).getAttribute("aria-pressed")
+        ).toBe("false");
+    });
+
+    it("recomputes matches when the target changes before queueing", () => {
+        expect.hasAssertions();
+
+        const { window } = createLoggerWindow({
+            bootstrapData: cardinalBootstrap(),
+        });
+        const filter = selectBothForRotation(window);
+        changeWorkflowSelect(window, "bulkRotationToFacing", "E");
+        filter.click();
+
+        expect(visiblePlants(window)).toStrictEqual(["P01"]);
+
+        changeWorkflowSelect(window, "bulkRotationToFacing", "N");
+
+        expect(visiblePlants(window)).toStrictEqual(["P02"]);
+
+        queryElement(
+            window.document,
+            "#bulkQueueButton",
+            HTMLButtonElement
+        ).click();
+        const queued = parseStoredQueue(
+            window.localStorage.getItem("gardenLoggerObservationQueueV1")
+        );
+
+        expect(queued).toHaveLength(1);
+        expect(required(queued[0]).payload).toMatchObject({
+            plantId: "P02",
+            rotationDegrees: "270",
+            rotationFromFacing: "E",
+            rotationToFacing: "N",
+        });
+    });
+
+    it("keeps unknown and queued facings visible even when the last recorded facing matches", () => {
+        expect.hasAssertions();
+
+        const data = cardinalBootstrap();
+        Reflect.deleteProperty(required(data.plants[1]), "rotationFacing");
+        const { window } = createLoggerWindow({ bootstrapData: data });
+        chooseRotation(window, "W");
+        queueCurrentEntry(window);
+        const filter = selectBothForRotation(window);
+        changeWorkflowSelect(window, "bulkRotationToFacing", "N");
+        filter.click();
+
+        expect(filter.getAttribute("aria-pressed")).toBe("true");
+        expect(visiblePlants(window)).toStrictEqual(["P01", "P02"]);
+    });
+
+    it("keeps cached offline facings visible", () => {
+        expect.hasAssertions();
+
+        const { window } = createLoggerWindow({
+            online: false,
+            storage: {
+                gardenLoggerBootstrapV5: JSON.stringify({
+                    bootstrap: cardinalBootstrap(),
+                    savedAt: Date.now(),
+                }),
+            },
+        });
+        const filter = selectBothForRotation(window);
+        changeWorkflowSelect(window, "bulkRotationToFacing", "N");
+        filter.click();
+
+        expect(filter.getAttribute("aria-pressed")).toBe("true");
+        expect(visiblePlants(window)).toStrictEqual(["P01", "P02"]);
+    });
+
+    it("shows a previously hidden plant when the entry moves before its recorded facing", () => {
+        expect.hasAssertions();
+
+        const { window } = createLoggerWindow({
+            bootstrapData: cardinalBootstrap(),
+        });
+        const filter = selectBothForRotation(window);
+        changeWorkflowSelect(window, "bulkRotationToFacing", "N");
+        filter.click();
+
+        expect(visiblePlants(window)).toStrictEqual(["P02"]);
+
+        enterWorkflowValue(window, "bulkObservedAt", "2026-09-04T12:00");
+
+        expect(visiblePlants(window)).toStrictEqual(["P01", "P02"]);
+        expect(
+            queryElement(
+                window.document,
+                "#bulkRotationFrom-P01",
+                HTMLSelectElement
+            ).value
+        ).toBe("");
+    });
+});
+
 describe("garden logger cardinal rotation and action context", () => {
     afterEach(restoreLoggerMocks);
+
+    it("measures elapsed time from the entry time and labels newer records when backdated", () => {
+        expect.hasAssertions();
+
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-09-06T12:00:00Z"));
+        const data = cardinalBootstrap();
+        const plant = required(data.plants[0]);
+        Object.assign(plant.rotationFacing, { degrees: 90, fromFacing: "W" });
+        plant.actionContexts = {
+            Inspect: {
+                details: { condition: "Firm leaves" },
+                method: "Observed",
+                observationId: "fixture-inspect",
+                observedAt: plant.rotationFacing.observedAt,
+                potSetup: plant.potSetup,
+                quality: "Observed",
+            },
+        };
+        const { window } = createLoggerWindow({ bootstrapData: data });
+        chooseRotation(window, "E");
+        queryElement(
+            window.document,
+            '#eventChips [data-event="Inspect"]',
+            HTMLButtonElement
+        ).click();
+        const rotation = queryElement(
+            window.document,
+            "#rotationFacingContext",
+            HTMLElement
+        );
+        const inspect = queryElement(
+            window.document,
+            "#inspectSectionContext",
+            HTMLElement
+        );
+
+        expect(rotation.textContent).toContain("1 d 0 h since last rotation");
+        expect(rotation.textContent).toContain("W → N · 90° clockwise");
+        expect(inspect.textContent).toContain("1 d 0 h since last entry");
+
+        enterWorkflowValue(window, "observedAt", "2026-09-04T12:00");
+
+        expect(rotation.textContent).toMatch(
+            /Entry is .+ before last rotation/v
+        );
+        expect(inspect.textContent).toMatch(/Entry is .+ before last entry/v);
+        expect(
+            queryElement(
+                window.document,
+                "#rotationFromFacing",
+                HTMLSelectElement
+            ).value
+        ).toBe("");
+
+        queryElement(
+            window.document,
+            "#observedAtNow",
+            HTMLButtonElement
+        ).click();
+
+        expect(rotation.textContent).toContain("1 d 0 h since last rotation");
+        expect(inspect.textContent).toContain("1 d 0 h since last entry");
+    });
+
+    it("distinguishes a same-facing confirmation from the last actual turn", () => {
+        expect.hasAssertions();
+
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-09-07T12:00:00Z"));
+        const data = cardinalBootstrap();
+        Object.assign(required(data.plants[0]).rotationFacing, {
+            degrees: 0,
+            fromFacing: "N",
+            lastTurn: {
+                degrees: 90,
+                facing: "N",
+                fromFacing: "W",
+                observedAt: "2026-09-04T12:00:00Z",
+            },
+        });
+        const { window } = createLoggerWindow({ bootstrapData: data });
+        chooseRotation(window, "S");
+        const rotation = queryElement(
+            window.document,
+            "#rotationFacingContext",
+            HTMLElement
+        );
+
+        expect(rotation.textContent).toContain("2 d 0 h since last entry");
+        expect(rotation.textContent).toContain(
+            "Last turn: W → N · 90° clockwise"
+        );
+        expect(rotation.textContent).toContain("3 d 0 h since last rotation");
+    });
 
     it("keeps a long prior condition expandable without filling a new inspection", () => {
         expect.hasAssertions();
@@ -8999,6 +9397,16 @@ describe("garden logger cardinal rotation and action context", () => {
             queryElement(window.document, "#relativeHumidity", HTMLInputElement)
                 .value
         ).toBe("");
+
+        enterWorkflowValue(window, "relativeHumidity", "70");
+
+        expect(
+            queryElement(
+                window.document,
+                "#humiditySectionContext",
+                HTMLElement
+            ).textContent
+        ).toContain("+2 percentage points vs latest");
 
         enterWorkflowValue(window, "relativeHumidity", "45");
 

@@ -18,7 +18,7 @@
    dryDownModelFormula_, installDailyCareDashboard, GARDEN_CYCLE_COMPARISON, GARDEN_ENVIRONMENT_READINGS, GARDEN_RECORDED_LOCATIONS */
 
 const GARDEN_LOGGER = Object.freeze({
-    version: "5.48.5",
+    version: "5.49.0",
     dayStartHour: 4,
     spreadsheetId: "1XatdY2Z7izqHtE1ZVfCyu3yWkFviKllhqVQT2Z_88M0",
     quickLogSheet: "Quick log",
@@ -13113,6 +13113,8 @@ function webWateringReadModelsFromRows_(historyRows, now, timeZone) {
  * Absolute facing is evidence from the current setup's latest eligible Rotation.
  * A subsequent legacy degree-only turn invalidates an older cardinal anchor;
  * a missing direction is never a North default or an accumulated assumption.
+ * Keep the latest actual turn separately so a confirmation or new baseline
+ * can update the facing without resetting the time since the pot was turned.
  * @param {GardenHistoryRow[]} historyRows
  * @param {Map<string, GardenCell>} baselineSetups
  * @param {Date} now
@@ -13133,6 +13135,8 @@ function webRotationReadModelsFromRows_(historyRows, baselineSetups, now) {
     );
     /** @type {Map<string, GardenHistoryOrder>} */
     const latest = new Map();
+    /** @type {Map<string, {order: GardenHistoryOrder, turn: GardenWebRotationTurn}>} */
+    const turns = new Map();
     const corrections = historyCorrectionContext_(historyRows);
     historyRows.forEach((row, rowIndex) => {
         const id = cleanText_(row[1]);
@@ -13153,14 +13157,43 @@ function webRotationReadModelsFromRows_(historyRows, baselineSetups, now) {
             rowIndex,
             orderIndex: corrections.order[rowIndex],
         };
+        const from = cleanText_(row[67]).toUpperCase();
+        const to = cleanText_(row[68]).toUpperCase();
+        const facing = ROTATION_FACING_OPTIONS.includes(to) ? to : "";
+        const fromFacing = ROTATION_FACING_OPTIONS.includes(from) ? from : "";
+        const degrees = row[39];
+        const validDegrees =
+            typeof degrees === "number" && degrees >= 0 && degrees <= 360;
+        const observedAt = new Date(timestamp).toISOString();
         const previous = latest.get(id);
-        if (previous && compareHistoryRecords_(order, previous) <= 0) return;
-        latest.set(id, order);
-        const facing = cleanText_(row[68]).toUpperCase();
-        read.facing = ROTATION_FACING_OPTIONS.includes(facing) ? facing : "";
-        read.observedAt = new Date(timestamp).toISOString();
-        read.observationId = cleanText_(row[26]);
+        if (!previous || compareHistoryRecords_(order, previous) > 0) {
+            latest.set(id, order);
+            reads.set(id, {
+                facing,
+                ...(fromFacing ? { fromFacing } : {}),
+                ...(validDegrees ? { degrees } : {}),
+                observedAt,
+                observationId: cleanText_(row[26]),
+                potSetup: read.potSetup,
+            });
+        }
+        const priorTurn = turns.get(id);
+        if (
+            validDegrees &&
+            degrees > 0 &&
+            ((!from && !to) ||
+                (fromFacing && facing && fromFacing !== facing)) &&
+            (!priorTurn || compareHistoryRecords_(order, priorTurn.order) > 0)
+        )
+            turns.set(id, {
+                order,
+                turn: { fromFacing, facing, degrees, observedAt },
+            });
     });
+    for (const [id, { order, turn }] of turns) {
+        const read = reads.get(id);
+        if (read && order !== latest.get(id)) read.lastTurn = turn;
+    }
     return reads;
 }
 

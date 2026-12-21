@@ -218,10 +218,20 @@ interface GardenWebMeasurementContext {
 }
 
 interface GardenWebRotationReadModel {
+    degrees?: number;
     facing: string;
+    fromFacing?: string;
+    lastTurn?: GardenWebRotationTurn;
     observationId: string;
     observedAt: string;
     potSetup: number;
+}
+
+interface GardenWebRotationTurn {
+    degrees: number;
+    facing: string;
+    fromFacing: string;
+    observedAt: string;
 }
 
 interface GardenWebWateringReadModel {

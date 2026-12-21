@@ -7,6 +7,9 @@ const startingFacing = "Starting facing";
 const newFacing = "New facing";
 const rotationAction = "Rotation";
 const observedFixtureTime = "2026-09-05T12:00:00Z";
+const bulkTargetName = "New facing for selected plants";
+const pressedAttribute = "aria-pressed";
+const recordedTurn = /W → N.*4 d 2 h since last rotation/v;
 
 const rotationFixture = () =>
     loggerBrowserFixture({ preserveQueue: true })
@@ -14,10 +17,15 @@ const rotationFixture = () =>
             "window.google =",
             () => `
             fixtureBootstrap.actionContextsAvailable = true;
-            fixtureBootstrap.plants.forEach((plant, index) => {
+            const turns = {
+                P01: {fromFacing: "W", facing: "N", degrees: 90},
+                P02: {fromFacing: "N", facing: "E", degrees: 90},
+                P04: {fromFacing: "S", facing: "N", degrees: 180},
+            };
+            fixtureBootstrap.plants.forEach((plant) => {
                 plant.rotationFacing = {
-                    facing: index === 0 ? "N" : index === 1 ? "E" : "",
-                    observedAt: index < 2 ? "${observedFixtureTime}" : "",
+                    ...(turns[plant.id] ?? {facing: ""}),
+                    observedAt: turns[plant.id] ? "${observedFixtureTime}" : "",
                     observationId: "fixture-facing-" + plant.id,
                     potSetup: plant.potSetup,
                 };
@@ -158,7 +166,7 @@ const checkRecordedContexts = async (form: Readonly<Locator>) => {
     await form.getByRole("button", { exact: true, name: "Measure" }).click();
     await expect
         .soft(form.getByText(/Last recorded: height: 10 in/v))
-        .toContainText("width: 5 in");
+        .toContainText(/width: 5 in.*5 d 2 h since last entry/v);
     await expect
         .soft(form.getByText(/Last recorded: height: 10 in/v))
         .toContainText("Estimated visually");
@@ -169,7 +177,7 @@ const checkRecordedContexts = async (form: Readonly<Locator>) => {
     await form.getByRole("button", { exact: true, name: "Humidity" }).click();
     await expect
         .soft(form.getByText(/Last recorded: 68 % RH/v))
-        .toContainText("2026");
+        .toContainText(/2026.*4 d 2 h since last entry/v);
     await expect
         .soft(
             form.getByLabel("Current relative humidity (% RH)", { exact: true })
@@ -177,7 +185,7 @@ const checkRecordedContexts = async (form: Readonly<Locator>) => {
         .toHaveValue("");
 };
 
-const checkBulkFacing = async (page: Readonly<Page>) => {
+const openBulkRotation = async (page: Readonly<Page>) => {
     await page.getByRole("tab", { exact: true, name: "Bulk care" }).click();
     const form = page.getByRole("form", { name: "Bulk care entry" });
     await form.getByRole("button", { exact: true, name: "Water" }).click();
@@ -186,7 +194,26 @@ const checkBulkFacing = async (page: Readonly<Page>) => {
         .click();
     await form.getByRole("checkbox", { name: /Collection plant 1\b/v }).check();
     await form.getByRole("checkbox", { name: /Collection plant 2\b/v }).check();
-    await chooseCompassFacing(form, "New facing for selected plants", "W");
+    return form;
+};
+
+const saveBulkRotation = async (
+    page: Readonly<Page>,
+    form: Readonly<Locator>
+) => {
+    await form.getByRole("button", { exact: true, name: "Save now" }).click();
+    return page.evaluate(
+        () =>
+            JSON.parse(
+                document.documentElement.dataset["bulkRotationRequest"] ??
+                    "null"
+            ) as unknown
+    );
+};
+
+const checkBulkFacing = async (page: Readonly<Page>) => {
+    const form = await openBulkRotation(page);
+    await chooseCompassFacing(form, bulkTargetName, "W");
     await chooseCompassFacing(
         form,
         /Collection plant 1 — starting facing/v,
@@ -194,14 +221,7 @@ const checkBulkFacing = async (page: Readonly<Page>) => {
     );
     await expectFacingModel(page, "bulkRotationFrom-P01", "N");
     await expectFacingModel(page, "bulkRotationFrom-P02", "E");
-    await form.getByRole("button", { exact: true, name: "Save now" }).click();
-    const payload = await page.evaluate(
-        () =>
-            JSON.parse(
-                document.documentElement.dataset["bulkRotationRequest"] ??
-                    "null"
-            ) as unknown
-    );
+    const payload = await saveBulkRotation(page, form);
     expect.soft(payload).toMatchObject({
         rotationByPlant: {
             P01: {
@@ -228,9 +248,95 @@ const expectNoOverflow = async (page: Readonly<Page>) => {
         .toBe(true);
 };
 
+const expectMatchingPotsRestored = async (form: Readonly<Locator>) => {
+    const unselected = form.getByRole("checkbox", { name: /P04/v });
+    await expect
+        .soft(form.getByRole("checkbox", { name: /P01/v }))
+        .toBeChecked();
+    await expect.soft(unselected).toBeVisible();
+    await expect.soft(unselected).not.toBeChecked();
+    await expect
+        .soft(
+            form.getByRole("group", {
+                name: /Collection plant 1 — starting facing/v,
+            })
+        )
+        .toBeVisible();
+    await expect.soft(form.getByText(recordedTurn)).toBeVisible();
+};
+
+const expectMatchingPotsHidden = async (form: Readonly<Locator>) => {
+    await expect
+        .soft(form.getByRole("checkbox", { name: /P01/v }))
+        .toBeHidden();
+    await expect
+        .soft(form.getByRole("checkbox", { name: /P04/v }))
+        .toBeHidden();
+    await expect
+        .soft(form.getByRole("checkbox", { name: /P02/v }))
+        .toBeChecked();
+    await expect
+        .soft(
+            form.getByRole("group", {
+                name: /Collection plant 1 — starting facing/v,
+            })
+        )
+        .toHaveCount(0);
+    await expect
+        .soft(
+            form.getByRole("group", {
+                name: /Collection plant 2 — starting facing/v,
+            })
+        )
+        .toBeVisible();
+};
+
+const checkRotationFilter = async (form: Readonly<Locator>) => {
+    const toggle = form.getByRole("button", {
+        exact: true,
+        name: "Hide already facing target",
+    });
+    await expect.soft(toggle).toBeDisabled();
+    await expect.soft(toggle).toHaveAttribute(pressedAttribute, "false");
+    await chooseCompassFacing(form, bulkTargetName, "N");
+    await expect.soft(toggle).toBeEnabled();
+    await expectMatchingPotsRestored(form);
+    await toggle.click();
+    await expect.soft(toggle).toHaveAttribute(pressedAttribute, "true");
+    await expectMatchingPotsHidden(form);
+    await toggle.click();
+    await expect.soft(toggle).toHaveAttribute(pressedAttribute, "false");
+    await expectMatchingPotsRestored(form);
+    await toggle.click();
+};
+
 test.describe("cardinal rotation and contextual observations", () => {
     for (const width of [390, 1280]) {
         for (const theme of ["dark", "light"] as const) {
+            test(
+                `bulk facing filter temporarily excludes matching pots from the round ${width}px ${theme}`,
+                { tag: "@logger" },
+                async ({ page }) => {
+                    await openRotationLogger(page, width, theme);
+                    const form = await openBulkRotation(page);
+                    await checkRotationFilter(form);
+                    await expectNoOverflow(page);
+                    const payload = await saveBulkRotation(page, form);
+                    expect.soft(payload).toStrictEqual(
+                        expect.objectContaining({
+                            plantIds: ["P02"],
+                            rotationByPlant: {
+                                P02: {
+                                    rotationDegrees: "270",
+                                    rotationFromFacing: "E",
+                                    rotationToFacing: "N",
+                                },
+                            },
+                        })
+                    );
+                }
+            );
+
             test(
                 `cardinal rotations and recorded contexts ${width}px ${theme}`,
                 { tag: "@logger" },
@@ -248,6 +354,9 @@ test.describe("cardinal rotation and contextual observations", () => {
                         })
                         .click();
                     await expectFacingModel(page, "rotationFromFacing", "N");
+                    await expect
+                        .soft(form.getByText(recordedTurn))
+                        .toBeVisible();
                     await queueFacing(page, form, "N", "0", "Same facing");
                     await queueFacing(page, form, "E", "90", "90° clockwise");
                     await queueFacing(page, form, "S", "180", "180° clockwise");

@@ -2422,6 +2422,17 @@
                 padding-block: 8px;
             }
 
+            .rotation-filter {
+                inline-size: 100%;
+                margin-block-start: 10px;
+                overflow-wrap: anywhere;
+
+                &[aria-pressed="true"] {
+                    color: var(--control);
+                    background: var(--forest-2);
+                }
+            }
+
             .rotation-compass-fields {
                 grid-template-columns: repeat(
                     auto-fit,
@@ -17812,6 +17823,22 @@
                                 aria-label="Choose plants for bulk care"
                                 aria-describedby="bulkStatusLegend"
                             ></div>
+                            <p
+                                id="bulkRotationNotice"
+                                class="hint"
+                                hidden
+                            ></p>
+                            <details
+                                id="bulkRecordedContext"
+                                class="action-recorded-context hint"
+                                hidden
+                            >
+                                <summary
+                                    >Last recorded care for selected
+                                    pots</summary
+                                >
+                                <div id="bulkRecordedRows"></div>
+                            </details>
                         </section>
                         <div class="actions">
                             <button
@@ -18580,6 +18607,34 @@
                                             type="hidden"
                                             value="{}"
                                         />
+                                        <input
+                                            id="bulkRotationFilterState"
+                                            type="hidden"
+                                            value=""
+                                        />
+                                        <button
+                                            id="bulkRotationFilter"
+                                            type="button"
+                                            class="secondary rotation-filter"
+                                            aria-pressed="false"
+                                            aria-controls="bulkPlantList bulkRotationPreview"
+                                            aria-describedby="bulkRotationFilterHelp"
+                                            disabled
+                                            ><svg
+                                                class="app-icon app-icon--small"
+                                                viewBox="0 0 64 64"
+                                                aria-hidden="true"
+                                            >
+                                                <use
+                                                    href="#app-icon-rotate"
+                                                ></use></svg
+                                            >Hide already facing target</button
+                                        >
+                                        <p
+                                            class="hint"
+                                            id="bulkRotationFilterHelp"
+                                            role="status"
+                                        ></p>
                                         <div
                                             id="bulkRotationPreview"
                                             class="rotation-plant-list"
@@ -18984,6 +19039,7 @@
                 bulkEvents: new Set(["Water"]),
                 bulkEntrySource: "Mobile bulk care",
                 bulkSelected: new Set(),
+                bulkRotationHidden: new Set(),
                 bulkFilteredPlants: [],
                 entryMode: "single",
                 saving: false,
@@ -19628,6 +19684,7 @@
                         state.events = new Set(snapshot.events);
                     }
                     const form = $(bulk ? "bulkWaterForm" : "entryForm");
+                    if (bulk) $("bulkRotationFilterState").value = "";
                     for (const control of form.querySelectorAll(
                         "input, select, textarea"
                     )) {
@@ -20625,6 +20682,7 @@
                     saving || queueWritesBlocked() || !state.queue.length;
                 $("bulkSaveButton").disabled = saving;
                 $("bulkResetButton").disabled = saving;
+                renderBulkRotationEntry();
                 renderWateringFocusControls();
                 ["", "bulk"].forEach(renderNutrientDose);
                 renderEntryDraftBanner();
@@ -22058,6 +22116,22 @@
                 return `${Math.floor(hours / 24)} d ${hours % 24} h`;
             }
 
+            function recordedTime(
+                value,
+                timeId = "observedAt",
+                label = "last entry"
+            ) {
+                const stamp = formattedTimestamp(value);
+                if (!stamp) return "time unavailable";
+                const difference =
+                    observationDate(timeId).getTime() - Date.parse(value);
+                if (!Number.isFinite(difference)) return stamp;
+                const elapsed = elapsedTime(Math.abs(difference));
+                return difference < 0
+                    ? `${stamp} · Entry is ${elapsed} before ${label}`
+                    : `${stamp} · ${elapsed} since ${label}`;
+            }
+
             function renderFreshness() {
                 const timestamp = state.bootstrap?.serverTime;
                 const elapsed = Date.now() - Date.parse(timestamp);
@@ -22082,6 +22156,25 @@
                         setObservationTime(id);
                 });
                 renderWeightFeedback();
+                renderActionContexts();
+                if (state.events.has("Rotation"))
+                    $("rotationFacingContext").textContent =
+                        rotationContextText(selectedPlant());
+                if (state.entryMode === "bulk") {
+                    renderBulkRecordedContext();
+                    for (const context of $(
+                        "bulkRotationPreview"
+                    ).querySelectorAll("[data-rotation-context]")) {
+                        const plant = state.bootstrap.plants.find(
+                            (item) =>
+                                item.id === context.dataset.rotationContext
+                        );
+                        context.textContent = rotationContextText(
+                            plant,
+                            "bulkObservedAt"
+                        );
+                    }
+                }
                 const day = workbookDay();
                 const dayChanged = day !== state.workflowDay;
                 if (dayChanged) {
@@ -25492,24 +25585,28 @@
                     : null;
             }
 
+            function recordedTurn(record) {
+                const { fromFacing, facing, degrees } = record;
+                if (fromFacing && facing)
+                    return `${fromFacing} → ${facing} · ${rotationTurnText(fromFacing, facing)}`;
+                if (facing)
+                    return `Facing recorded as ${facing} · start unknown`;
+                return Number.isFinite(degrees)
+                    ? `${degrees}° · facing unknown`
+                    : "Facing unknown";
+            }
+
             function rotationContextText(plant, timeId = "observedAt") {
                 const facing = plant?.rotationFacing;
                 if (state.wateringAgesPending)
                     return "Refreshing recorded facing…";
-                const status = !browserIsOnline()
-                    ? " · saved context, offline"
-                    : !state.wateringAgesConfirmed
-                      ? " · saved context, refresh unconfirmed"
-                      : "";
+                const status = actionContextSuffix();
                 const queued = hasPendingRepot(plant, timeId)
                     ? " · Repot changes this pot setup; confirm the starting facing"
                     : hasQueuedFacingChange(plant, timeId)
                       ? " · queued rotation is not yet in History; confirm the starting facing"
                       : "";
-                if (
-                    !facing?.facing ||
-                    !Number.isFinite(Date.parse(facing.observedAt))
-                )
+                if (!Number.isFinite(Date.parse(facing?.observedAt)))
                     return state.wateringAgesConfirmed &&
                         state.bootstrap?.actionContextsAvailable
                         ? `No cardinal facing recorded for this pot setup.${status}${queued}`
@@ -25517,15 +25614,34 @@
                 const afterEntry =
                     Date.parse(facing.observedAt) >
                     observationDate(timeId).getTime();
-                return `Last recorded facing: ${FACING_LABELS[facing.facing] || facing.facing} · ${formattedTimestamp(facing.observedAt)}${afterEntry ? " · later than this entry; not used as its starting facing" : ""}${status}${queued}`;
+                const direction = facing.facing
+                    ? `Last recorded facing: ${FACING_LABELS[facing.facing] || facing.facing}`
+                    : "Last rotation";
+                const changed = facing.degrees > 0;
+                const turn =
+                    facing.fromFacing || !facing.facing
+                        ? ` · ${recordedTurn(facing)}`
+                        : "";
+                const when = recordedTime(
+                    facing.observedAt,
+                    timeId,
+                    changed ? "last rotation" : "last entry"
+                );
+                const prior = facing.lastTurn;
+                const lastTurn = prior
+                    ? ` · Last turn: ${recordedTurn(prior)} · ${recordedTime(prior.observedAt, timeId, "last rotation")}`
+                    : "";
+                return `${direction}${turn} · ${when}${afterEntry ? " · later than this entry; not used as its starting facing" : ""}${lastTurn}${status}${queued}`;
             }
 
             function resetRotationEntry(prefix = "") {
                 $(careFieldId("rotationMode", prefix)).value = "facing";
                 $(careFieldId("rotationDegrees", prefix)).value = "90";
                 $(careFieldId("rotationToFacing", prefix)).value = "";
-                if (prefix) $("bulkRotationState").value = "{}";
-                else {
+                if (prefix) {
+                    $("bulkRotationState").value = "{}";
+                    $("bulkRotationFilterState").value = "";
+                } else {
                     $("rotationFromFacing").value = "";
                     $("rotationFromSource").value = "auto";
                     $("rotationFromObservedAt").value = "";
@@ -25544,6 +25660,7 @@
                 );
                 if (prefix) {
                     const records = payload.rotationByPlant || {};
+                    $("bulkRotationFilterState").value = "";
                     $("bulkRotationToFacing").value =
                         Object.values(records)[0]?.rotationToFacing || "";
                     $("bulkRotationState").value = JSON.stringify(
@@ -25639,6 +25756,83 @@
                 return rotationRecordsValue($("bulkRotationState").value);
             }
 
+            function roundIncludes(id) {
+                return (
+                    state.bulkSelected.has(id) &&
+                    !state.bulkRotationHidden.has(id)
+                );
+            }
+
+            function updateRotationFilter(records, target, pending) {
+                const toggle = $("bulkRotationFilter");
+                const facingMode =
+                    state.bulkEvents.has("Rotation") &&
+                    $("bulkRotationMode").value === "facing";
+                toggle.hidden = !facingMode;
+                toggle.disabled = state.saving || !target || Boolean(pending);
+                const setting = $("bulkRotationFilterState");
+                if (!facingMode || !target) setting.value = "";
+                const enabled = setting.value === "on";
+                toggle.setAttribute("aria-pressed", String(enabled));
+                const hidden = state.bulkRotationHidden;
+                const wasFiltering = hidden.size > 0;
+                if (!pending || !enabled) hidden.clear();
+                if (enabled && !pending) {
+                    for (const plant of state.bootstrap.plants) {
+                        const record = state.bulkSelected.has(plant.id)
+                            ? records[plant.id]
+                            : null;
+                        const start = record?.rotationFromFacing;
+                        // An explicit edit (including Unknown) takes precedence.
+                        // Never hide a frozen start that disagrees with fresh evidence.
+                        const matches =
+                            record?.source === "manual"
+                                ? start === target
+                                : (!record ||
+                                      (start === target &&
+                                          String(record.potSetup) ===
+                                              String(plant.potSetup))) &&
+                                  confirmedRotationFacing(
+                                      plant,
+                                      "bulkObservedAt"
+                                  )?.facing === target;
+                        if (matches) hidden.add(plant.id);
+                    }
+                }
+                const count = [...state.bulkSelected].filter(
+                    roundIncludes
+                ).length;
+                const skipped = state.bulkSelected.size - count;
+                $("bulkCount").textContent =
+                    `${count} selected${skipped ? ` · ${skipped} skipped` : ""}`;
+                const notice = $("bulkRotationNotice");
+                notice.hidden = !enabled;
+                notice.textContent = enabled
+                    ? `Facing ${target} · ${hidden.size} hidden · ${skipped} skipped for all actions in this round.`
+                    : "";
+                $("bulkRotationFilterHelp").textContent = !target
+                    ? "Choose a target facing to filter pots."
+                    : enabled
+                      ? notice.textContent
+                      : "Hide matching pots to skip them for every action in this round. Unknown starts stay visible.";
+                if (wasFiltering || enabled) {
+                    showBulkPickerName();
+                    const list = $("bulkPlantList");
+                    const visible = new Set(
+                        state.bulkFilteredPlants.map((plant) => plant.id)
+                    );
+                    for (const item of list.querySelectorAll(
+                        "[data-bulk-plant-id]"
+                    )) {
+                        const id = item.dataset.bulkPlantId;
+                        item.hidden = !visible.has(id) || hidden.has(id);
+                    }
+                    if (state.bulkPickerMode === "table")
+                        applyTablePickerLayout(list, true, "bulkPlantId");
+                }
+                renderBulkRecordedContext();
+            }
+
             function renderBulkRotationEntry() {
                 if (!state.bootstrap) return;
                 const manual = $("bulkRotationMode").value === "degrees";
@@ -25647,6 +25841,7 @@
                 const pending = readBulkPendingSave();
                 const records = bulkRotationRecords();
                 const target = $("bulkRotationToFacing").value;
+                updateRotationFilter(records, target, pending);
                 renderRotationCompass("bulkRotationToFacing");
                 const preview = $("bulkRotationPreview");
                 const active = document.activeElement;
@@ -25703,6 +25898,7 @@
                             }
                         }
                         nextRecords[plant.id] = record;
+                        if (state.bulkRotationHidden.has(plant.id)) return;
                         const row = document.createElement("div");
                         row.className = "rotation-plant-row";
                         const label = document.createElement("label");
@@ -25737,16 +25933,29 @@
                         });
                         const context = document.createElement("p");
                         context.className = "hint";
-                        context.textContent = `${rotationContextText(plant, "bulkObservedAt")} · ${rotationPreviewText(record.rotationFromFacing, record.rotationToFacing || target)}`;
-                        row.append(label, select, context);
+                        context.dataset.rotationContext = plant.id;
+                        context.textContent = rotationContextText(
+                            plant,
+                            "bulkObservedAt"
+                        );
+                        const turn = document.createElement("p");
+                        turn.className = "hint";
+                        turn.textContent = rotationPreviewText(
+                            record.rotationFromFacing,
+                            record.rotationToFacing || target
+                        );
+                        row.append(label, context, select, turn);
                         preview.append(row);
                         renderRotationCompass(select.id, true);
                     });
                 $("bulkRotationState").value = JSON.stringify(nextRecords);
-                if (focusId) $(focusId)?.focus({ preventScroll: true });
+                if (focusId)
+                    ($(focusId) || $("bulkRotationFilter")).focus({
+                        preventScroll: true,
+                    });
             }
 
-            function rotationPayload(prefix = "") {
+            function rotationPayload(prefix = "", plantIds = []) {
                 const mode = $(careFieldId("rotationMode", prefix)).value;
                 const degrees =
                     $(careFieldId("rotationDegrees", prefix)).value || "90";
@@ -25771,24 +25980,20 @@
                 return {
                     rotationDegrees: "",
                     rotationByPlant: Object.fromEntries(
-                        state.bootstrap.plants
-                            .filter((plant) => state.bulkSelected.has(plant.id))
-                            .map((plant) => {
-                                const from =
-                                    records[plant.id]?.rotationFromFacing || "";
-                                const target =
-                                    records[plant.id]?.rotationToFacing || to;
-                                return [
-                                    plant.id,
-                                    {
-                                        rotationFromFacing: from,
-                                        rotationToFacing: target,
-                                        rotationDegrees: String(
-                                            rotationTurn(from, target)
-                                        ),
-                                    },
-                                ];
-                            })
+                        plantIds.map((id) => {
+                            const from = records[id]?.rotationFromFacing || "";
+                            const target = records[id]?.rotationToFacing || to;
+                            return [
+                                id,
+                                {
+                                    rotationFromFacing: from,
+                                    rotationToFacing: target,
+                                    rotationDegrees: String(
+                                        rotationTurn(from, target)
+                                    ),
+                                },
+                            ];
+                        })
                     ),
                 };
             }
@@ -25840,7 +26045,12 @@
                       : "";
             }
 
-            function actionContextSummary(event, record, plant) {
+            function actionContextSummary(
+                event,
+                record,
+                plant,
+                timeId = "observedAt"
+            ) {
                 const details = record?.details || {};
                 const fields = {
                     Water: [
@@ -25900,22 +26110,81 @@
                     String(record.potSetup) !== String(plant.potSetup)
                         ? ` · setup ${record.potSetup}`
                         : "";
-                return `${values.join(" · ")} · ${formattedTimestamp(record.observedAt) || "time unavailable"}${setup}`;
+                return `${values.join(" · ")} · ${recordedTime(record.observedAt, timeId)}${setup}`;
+            }
+
+            function bulkContextLine(plant, event) {
+                if (event === "Rotation")
+                    return rotationContextText(plant, "bulkObservedAt");
+                if (state.wateringAgesPending)
+                    return "Refreshing recorded context…";
+                const record = plant.actionContexts?.[event];
+                if (record)
+                    return (
+                        actionContextSummary(
+                            event,
+                            record,
+                            plant,
+                            "bulkObservedAt"
+                        ) + actionContextSuffix()
+                    );
+                return state.wateringAgesConfirmed &&
+                    state.bootstrap.actionContextsAvailable
+                    ? "No earlier matching record."
+                    : "Recorded context unavailable.";
+            }
+
+            function renderBulkRecordedContext() {
+                const panel = $("bulkRecordedContext");
+                const events = [...state.bulkEvents].filter(
+                    (event) =>
+                        !["Other", "Support"].includes(event) &&
+                        (event !== "Rotation" ||
+                            $("bulkRotationMode").value === "degrees")
+                );
+                const plants = state.bootstrap.plants.filter((plant) =>
+                    roundIncludes(plant.id)
+                );
+                panel.hidden = !plants.length || !events.length;
+                if (panel.hidden || !panel.open) return;
+                const rows = $("bulkRecordedRows");
+                rows.replaceChildren();
+                for (const plant of plants) {
+                    const name = document.createElement("strong");
+                    name.textContent = `${plant.label || plant.id} · ${plant.name}`;
+                    rows.append(name);
+                    for (const event of events) {
+                        const line = document.createElement("p");
+                        line.textContent = `${event} · ${bulkContextLine(plant, event)}`;
+                        rows.append(line);
+                    }
+                }
+            }
+
+            function readingChange(id, previous, unit) {
+                const raw = $(id).value;
+                if (!raw || !Number.isFinite(Number(raw))) return "";
+                const change = Number((Number(raw) - previous).toFixed(2));
+                return ` · ${change > 0 ? "+" : ""}${change} ${unit} vs latest`;
             }
 
             function setActionContextText(output, text) {
-                output.replaceChildren();
                 if (text.length <= 260) {
                     output.textContent = text;
                     return;
                 }
-                const details = document.createElement("details");
-                const summary = document.createElement("summary");
-                summary.textContent = `${text.slice(0, 200)}…`;
-                const complete = document.createElement("p");
-                complete.textContent = text;
-                details.append(summary, complete);
-                output.append(details);
+                let details = output.querySelector("details");
+                if (!details) {
+                    details = document.createElement("details");
+                    details.append(
+                        document.createElement("summary"),
+                        document.createElement("p")
+                    );
+                    output.replaceChildren(details);
+                }
+                details.querySelector("summary").textContent =
+                    `${text.slice(0, 200)}…`;
+                details.querySelector("p").textContent = text;
             }
 
             function renderActionContexts() {
@@ -25967,7 +26236,7 @@
                                     ? previous.valueCm / 2.54
                                     : previous.valueCm;
                             lines.push(
-                                `${dimension}: ${Number(value.toFixed(2))} ${unit} · ${formattedTimestamp(previous.observedAt)} · ${previous.quality || "quality not recorded"}${previous.method ? ` / ${previous.method}` : ""}`
+                                `${dimension}: ${Number(value.toFixed(2))} ${unit}${readingChange(dimension, value, unit)} · ${recordedTime(previous.observedAt)} · ${previous.quality || "quality not recorded"}${previous.method ? ` / ${previous.method}` : ""}`
                             );
                         });
                     } else if (
@@ -25975,18 +26244,35 @@
                     ) {
                         const readings =
                             event === "Humidity"
-                                ? [["latestRelativeHumidity", "% RH"]]
+                                ? [
+                                      [
+                                          "latestRelativeHumidity",
+                                          "% RH",
+                                          "relativeHumidity",
+                                          "percentage points",
+                                      ],
+                                  ]
                                 : event === "Light"
                                   ? [
                                         [
                                             "latestPpfd",
                                             "µmol/m²/s (app estimate)",
+                                            "ppfd",
+                                            "µmol/m²/s",
                                         ],
-                                        ["latestLux", "lux"],
+                                        ["latestLux", "lux", "lux"],
                                     ]
                                   : [
-                                        ["latestAirTemperature", "air"],
-                                        ["latestSoilTemperature", "soil"],
+                                        [
+                                            "latestAirTemperature",
+                                            "air",
+                                            "temperature",
+                                        ],
+                                        [
+                                            "latestSoilTemperature",
+                                            "soil",
+                                            "temperature",
+                                        ],
                                     ].filter(
                                         ([, target]) =>
                                             !$("temperatureTarget").value ||
@@ -25995,7 +26281,7 @@
                                                     "temperatureTarget"
                                                 ).value.toLowerCase()
                                     );
-                        readings.forEach(([key, unit]) => {
+                        readings.forEach(([key, unit, input, deltaUnit]) => {
                             let value = plant[key];
                             if (
                                 value === "" ||
@@ -26005,6 +26291,8 @@
                                 return;
                             if (event === "Temperature") {
                                 const degrees = $("temperatureUnit").value;
+                                deltaUnit = `°${degrees}`;
+                                if (!$("temperatureTarget").value) input = "";
                                 value = Number(
                                     (degrees === "F"
                                         ? (Number(value) * 9) / 5 + 32
@@ -26014,7 +26302,7 @@
                                 unit = `°${degrees} ${unit}`;
                             }
                             lines.push(
-                                `${value} ${unit} · ${formattedTimestamp(plant[`${key}At`]) || "time unavailable"}`
+                                `${value} ${unit}${input ? readingChange(input, Number(value), deltaUnit || unit) : ""} · ${recordedTime(plant[`${key}At`])}`
                             );
                         });
                     } else if (record)
@@ -27920,6 +28208,11 @@
                 if (!plant) return;
                 const name = $("bulkPickerName");
                 name.dataset.plantId = plant.id;
+                if (state.bulkRotationHidden.has(plant.id)) {
+                    name.textContent =
+                        "Tap a visible plant to see its name and selection.";
+                    return;
+                }
                 name.textContent = `${state.bulkSelected.has(plant.id) ? "Selected" : "Not selected"}: ${plant.name} · ${plant.label || plant.id}`;
             }
 
@@ -28122,13 +28415,20 @@
             }
 
             function renderBulkCount() {
-                const count = state.bulkSelected.size;
                 showBulkPickerName();
-                $("bulkCount").textContent = `${count} selected`;
                 renderBulkRotationEntry();
             }
 
             function bulkPayload() {
+                if (
+                    $("bulkRotationFilterState").value === "on" &&
+                    state.wateringAgesPending &&
+                    !readBulkPendingSave()
+                )
+                    throw entryValidationError(
+                        "Wait for the facing refresh, then review which pots are included.",
+                        ["plantIds"]
+                    );
                 if (state.bulkEvents.has("Water")) validateNutrientDose("bulk");
                 const observedValue = $("bulkObservedAt").value;
                 const observedDate = observationDate("bulkObservedAt");
@@ -28138,10 +28438,16 @@
                         ["observedAt"]
                     );
                 }
-                if (!state.bulkSelected.size) {
-                    throw entryValidationError("Choose at least one plant.", [
-                        "plantIds",
-                    ]);
+                const plantIds = state.bootstrap.plants
+                    .filter((plant) => roundIncludes(plant.id))
+                    .map((plant) => plant.id);
+                if (!plantIds.length) {
+                    throw entryValidationError(
+                        state.bulkSelected.size
+                            ? "All selected pots already face the target. Choose another pot or turn off the rotation filter."
+                            : "Choose at least one plant.",
+                        ["plantIds"]
+                    );
                 }
                 if (!state.bulkEvents.size) {
                     throw entryValidationError(
@@ -28150,13 +28456,11 @@
                     );
                 }
                 const payload = {
-                    ...(["P31", "P32"].some((id) => state.bulkSelected.has(id))
+                    ...(["P31", "P32"].some((id) => plantIds.includes(id))
                         ? { inventoryRevision: "id528" }
                         : {}),
                     ...carePayloadFields(state.bulkEvents, "bulk"),
-                    plantIds: state.bootstrap.plants
-                        .filter((plant) => state.bulkSelected.has(plant.id))
-                        .map((plant) => plant.id),
+                    plantIds,
                     events: [...state.bulkEvents],
                     observedAt: observedDate.toISOString(),
                     nutrientsUsed: state.bulkEvents.has("Water")
@@ -28172,7 +28476,7 @@
                     soilMoisture: state.bulkEvents.has("Check")
                         ? $("bulkSoilMoisture").value
                         : "",
-                    ...rotationPayload("bulk"),
+                    ...rotationPayload("bulk", plantIds),
                     pestIssue: $("bulkPestIssue").value.trim(),
                     pestTreatment: $("bulkPestTreatment").value.trim(),
                     notes: $("bulkNotes").value.trim(),
@@ -28271,7 +28575,10 @@
                     requireNoDirectSave();
                     const { plantIds, rotationByPlant, ...shared } =
                         bulkPayload();
-                    if (plantIds.length !== state.bulkSelected.size)
+                    if (
+                        plantIds.length !==
+                        [...state.bulkSelected].filter(roundIncludes).length
+                    )
                         throw entryValidationError(
                             "A selected plant is missing from the current list. Review the selection before continuing.",
                             ["plantIds"]
@@ -28494,6 +28801,14 @@
                 }
                 let payload;
                 const stored = readBulkPendingSave();
+                if (stored && isStaleHouseplantDraft(stored.payload)) {
+                    showToast(
+                        "This saved draft uses an older or retired plant identity. Refresh or sync, review the plant selection, and remove the old draft before creating a new entry. Its unsaved data has been retained.",
+                        true,
+                        12000
+                    );
+                    return;
+                }
                 try {
                     payload = preservePendingLegacyDetails(
                         bulkPayload(),
@@ -28511,14 +28826,6 @@
                     return;
                 }
                 let pending = stored;
-                if (pending && isStaleHouseplantDraft(pending.payload)) {
-                    showToast(
-                        "This saved draft uses an older or retired plant identity. Refresh or sync, review the plant selection, and remove the old draft before creating a new entry. Its unsaved data has been retained.",
-                        true,
-                        12000
-                    );
-                    return;
-                }
                 if (
                     pending &&
                     JSON.stringify(pending.payload) !== JSON.stringify(payload)
@@ -30598,6 +30905,11 @@
                 "change",
                 renderBulkRotationEntry
             );
+            $("bulkRotationFilter").addEventListener("click", () => {
+                const setting = $("bulkRotationFilterState");
+                setting.value = setting.value === "on" ? "" : "on";
+                renderBulkRotationEntry();
+            });
             $("bulkRotationToFacing").addEventListener("change", () => {
                 const records = bulkRotationRecords();
                 Object.values(records).forEach((record) => {
@@ -30628,7 +30940,17 @@
                     $(id).addEventListener(event, renderBulkRotationEntry)
                 );
             });
-            $("observedAtNow").addEventListener("click", renderRotationEntry);
+            $("observedAtNow").addEventListener("click", () => {
+                renderRotationEntry();
+                renderActionContexts();
+            });
+            $("bulkRecordedContext").addEventListener(
+                "toggle",
+                renderBulkRecordedContext
+            );
+            ["relativeHumidity", "temperature", "ppfd", "lux"].forEach((id) =>
+                $(id).addEventListener("input", renderActionContexts)
+            );
             $("bulkObservedAtNow").addEventListener(
                 "click",
                 renderBulkRotationEntry
@@ -30713,6 +31035,7 @@
                 )
                     return;
                 state.bulkFilteredPlants
+                    .filter((plant) => !state.bulkRotationHidden.has(plant.id))
                     .filter((plant) => !isRecentForWateringFocus(plant, today))
                     .forEach((plant) => state.bulkSelected.add(plant.id));
                 renderBulkPlants($("bulkSearch").value);

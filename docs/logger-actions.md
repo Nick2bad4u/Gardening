@@ -246,6 +246,22 @@ preview for each selected pot. Review each pot rather than assuming they all
 start alike. Queued entries and retries retain their original per-pot endpoints.
 If a selected pot already has an earlier rotation or repot in the phone queue,
 send it and confirm it in History before queuing a new rotation for that pot.
+
+Choose a new facing, then turn on **Hide already facing target** to see which
+pots still need attention. The picker and turn previews hide matching pots.
+The count shows how many selected pots will be skipped. **Save now** and
+**Add round to queue** skip those pots for **every action in the round**.
+If you watered every pot but only turned some, log the watering separately.
+Turn the filter off to restore the selections and starting directions.
+Unknown starts stay visible. You can enter a starting direction yourself
+after checking the pot. The filter starts off and needs a cardinal target.
+
+The rotation panel shows the latest recorded direction and the elapsed time
+at the entry date and time. When both directions are known, it shows the
+turn, such as **N → W · 90° counterclockwise**. A same-facing confirmation
+or an unknown-start baseline updates the latest entry time. The most recent
+actual turn keeps its own time. A degree-only turn has no inferred direction.
+
 AppSheet **Bulk Log** uses the selected target and lets the bridge
 freeze each pot's recorded starting facing at the round's observation time.
 Unknown starts remain baseline records with blank amounts. Its hidden snapshot
@@ -264,6 +280,13 @@ Repot context also stays within that setup. Other care references can describe
 an earlier setup and display that setup when it differs. Air and soil temperature,
 humidity, PPFD, and lux retain separate values and timestamps; earlier sensor
 readings are never combined into a new paired Leaf VPD reading.
+
+The elapsed time follows the observation clock. For a backdated entry,
+the logger flags newer records as later than the entry. Type a height, width,
+humidity, temperature, PPFD, or lux reading to compare it with the latest
+matching measurement. Humidity changes use percentage points. Choose Air or
+Soil before comparing temperatures. In Bulk care, expand **Last recorded care
+for selected pots** to review the selected actions by pot.
 
 These action references describe the latest eligible records at the source read.
 They are not a reconstruction of every action at a backdated entry time. Refresh

@@ -42,6 +42,22 @@ Each **P01–P32 and P35–P38** page in that snapshot also has a **Time between
 **A109**. The bars show whole days between watering dates, with the later date
 under each bar. See the [watering-interval chart guide](INSIGHTS-CHARTS.md#time-between-waterings).
 
+## Rotation filter and elapsed care history — 5.49.0
+
+In phone **Bulk care**, choose a cardinal Rotation target to enable **Hide
+already facing target**. It starts off. Matching pots stay selected but drop
+out of the picker, preview, and every action in the saved or queued round.
+Turn it off to restore them. Search and watering focus still work independently.
+An explicit start takes precedence, including Unknown. Automatic matches need
+a confirmed, applicable facing. Manual degree mode has no target filter.
+
+The bootstrap keeps the latest eligible Rotation in the current setup and,
+when a confirmation or baseline follows a turn, the earlier turn as well.
+The logger compares each recorded time with the observation time. Bulk
+care can show the selected pots' previous actions. Individual measurements
+show changes against their own latest values in the displayed units.
+These hints leave the History and AppSheet schemas and retry payloads unchanged.
+
 ## November 29 Eve's needle and Black Widow position swap
 
 The owner confirmed that **H3 / P26 Eve's needle** moved from R4C4 to

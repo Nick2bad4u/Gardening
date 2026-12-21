@@ -234,7 +234,15 @@ export interface RotationEndpoints {
 }
 
 export interface RotationFacing {
+    degrees?: number;
     facing: string;
+    fromFacing?: string;
+    lastTurn?: {
+        degrees: number;
+        facing: string;
+        fromFacing: string;
+        observedAt: string;
+    };
     observationId: string;
     observedAt: string;
     potSetup: number;
